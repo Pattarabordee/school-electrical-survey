@@ -23,6 +23,7 @@ function notice(message, kind = '') {
   const box = $('storage-status');
   box.className = 'notice' + (kind ? ' ' + kind : '');
   box.textContent = message;
+  box.hidden = kind !== 'err'; // shown only when storage cannot be used
 }
 
 function alertBox(kind, title, lines = []) {
