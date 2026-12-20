@@ -58,6 +58,7 @@ async function sync() {
 export function startCloud() {
   // a page on this computer never sends: the test runs and the owner's local copy stay off the shared sheet
   if (!CLOUD_URL || ['127.0.0.1', 'localhost'].includes(location.hostname)) return;
+  document.getElementById('photo-hint').textContent = 'ภาพส่งขึ้น Google Drive ของเจ้าของงานด้วย';
   for (const event of ['survey-saved', 'online']) addEventListener(event, sync);
   sync();
 }
