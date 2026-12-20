@@ -660,3 +660,4 @@ input::file-selector-button {
 
 /* modes: basic hides measuring and technical fields; quick keeps only the main-panel reading */
 body[data-mode="basic"] .tech, body[data-mode="quick"] .not-quick, body:not([data-mode="quick"]) .quick-only { display: none !important; }
+#modes { margin-bottom: 1.25rem; }
