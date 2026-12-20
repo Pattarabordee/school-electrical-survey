@@ -4,6 +4,8 @@ import { makeBackup, mergeBackup, newId, normalizeRecord, validateRecord, isInli
 import * as db from './db.mjs';
 import { checkRecord } from './validation.mjs';
 import { initLoads } from './load-ui.mjs';
+import { startCloud } from './cloud.mjs';
+import { startFlow } from './flow.mjs';
 
 const $ = id => document.getElementById(id);
 const MAX_UPLOAD_BYTES = 12 * 1024 * 1024;
@@ -228,7 +230,7 @@ async function onSave(event) {
   }
 
   const signature = JSON.stringify(values);
-  if (check.warnings.length && warnedValues !== signature) {
+  if (check.warnings.length && warnedValues !== signature && document.body.classList.contains('all')) {
     warnedValues = signature;
     const panel = $('save-warnings');
     const heading = document.createElement('strong');
@@ -539,3 +541,5 @@ async function start() {
 }
 
 start();
+startFlow();
+startCloud();

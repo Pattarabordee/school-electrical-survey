@@ -1,8 +1,9 @@
+import { DB_SUFFIX } from './job.mjs';
 // IndexedDB persistence for one browser on one device.
 // Storage is best-effort: it is not a reliable backup and can be cleared by the
 // browser, private mode or an OS reset. Every failure surfaces to the UI.
 
-const DB_NAME = 'school-electrical-survey';
+const DB_NAME = 'school-electrical-survey' + DB_SUFFIX;
 const DB_VERSION = 1;
 const STORE = 'records';
 
@@ -34,8 +35,8 @@ export function storageErrorMessage(error) {
 // Each database holds exactly one object store. The load schedule and the
 // panel records live in their own databases so the survey database is never
 // upgraded or touched by them.
-export const LOADS_DB = 'school-electrical-loads';
-export const PANELS_DB = 'school-electrical-panels';
+export const LOADS_DB = 'school-electrical-loads' + DB_SUFFIX;
+export const PANELS_DB = 'school-electrical-panels' + DB_SUFFIX;
 const STORES = { [DB_NAME]: STORE, [LOADS_DB]: 'loads', [PANELS_DB]: 'panels' };
 const storeOf = db => STORES[db.name];
 
@@ -102,13 +103,18 @@ export async function list(db) {
 
 // Whole-record puts inside one transaction: the record row is only replaced
 // when the transaction commits, so a crash mid-save cannot half-write a record.
+// Tells the cloud sender that something new is stored. Node has no global dispatchEvent, hence the ?.
+const saved = () => globalThis.dispatchEvent?.(new Event('survey-saved'));
+
 export async function add(db, record) {
   await run(db, 'readwrite', store => store.add(record));
+  saved();
   return record;
 }
 
 export async function put(db, record) {
   await run(db, 'readwrite', store => store.put(record));
+  saved();
   return record;
 }
 
@@ -116,6 +122,7 @@ export async function addMany(db, records) {
   await run(db, 'readwrite', store => {
     for (const record of records) store.add(record);
   });
+  saved();
   return records;
 }
 

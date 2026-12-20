@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<meta name="theme-color" content="#f9fafb">
+<meta name="theme-color" content="#ffffff">
 <meta name="format-detection" content="telephone=no">
 <title>สำรวจระบบไฟฟ้า (เครื่องนี้เท่านั้น)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -13,16 +13,126 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<a class="skip" href="#form">ข้ามไปที่แบบบันทึก</a>
+<a class="skip" href="#main">ข้ามไปยังเนื้อหา</a>
 <header>
-  <h1>สำรวจระบบไฟฟ้า</h1>
+  <div class="masthead">
+  <h1>
+    <svg class="mark" viewBox="0 0 40 40" aria-hidden="true">
+      <rect width="40" height="40" rx="12" fill="#006458"/>
+      <path d="M23 5 10 22h9l-2 13 14-19h-10z" fill="#ffda71"/>
+    </svg>
+    สำรวจระบบไฟฟ้า
+  </h1>
+  <p class="hint" id="cloud-status" role="status" hidden></p>
+  <nav class="flow-only steps" data-show="place note measure load summary" aria-label="ขั้นตอน">
+    <button type="button" id="nav-home" class="secondary">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+      <span>งาน</span> <span id="job-name"></span>
+    </button>
+    <button type="button" class="secondary" data-go="place">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V4h10v17m0-13h4v13M9 8h2m-2 4h2m-2 9v-5h2v5"/></svg>
+      อาคารและห้อง
+    </button>
+    <button type="button" class="secondary" data-go="summary">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3H5v18h14V9l-6-6Zm0 0v6h6M9 13h6m-6 4h4"/></svg>
+      สรุปและส่งออก
+    </button>
+  </nav>
+  </div>
 </header>
 
 <div id="storage-status" class="notice" role="status" aria-live="polite" hidden>กำลังเปิดที่เก็บข้อมูล…</div>
 <div id="alerts" class="alerts" role="alert" aria-live="assertive"></div>
 
-<main>
-  <section id="form-section" aria-labelledby="form-heading">
+<main id="main" tabindex="-1">
+  <section id="home" class="flow-only" data-show="home" aria-labelledby="home-heading">
+    <div class="home-title">
+      <h2 id="home-heading">เลือกงาน</h2>
+      <svg class="campus" viewBox="0 0 380 144" fill="none" stroke="#17655f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+        <circle cx="260" cy="49" r="33" fill="#ffda71" stroke="none"/>
+        <path d="M44 54h46m-36 0c1-10 9-13 15-9 4-12 19-8 18 3h11m103-24h28m-23 0a7 7 0 0 1 14 0" stroke="#88bdb2"/>
+        <path d="M19 134a18 18 0 0 1 19-18 28 28 0 0 1 50-14h170a28 28 0 0 1 48-3 20 20 0 0 1 24 21h28v14" fill="#a8dbbf" stroke="none"/>
+        <path d="M88 77h183v54H88z" fill="#fffefa"/>
+        <path d="M81 78l13-20h169l15 20z" fill="#69b8ad"/>
+        <path d="M87 101h184v5H87zM84 128h191v6H84z" fill="#b6e5d9"/>
+        <path d="M100 100V86h13v14m11 0V86h13v14m83 0V86h13v14m11 0V86h13v14M100 127v-14h13v14m11 0v-14h13v14m83 0v-14h13v14m11 0v-14h13v14" fill="#b6e5d9"/>
+        <path d="M178 48V14m0 2h21l-5 6 5 6h-21" fill="#ffda71"/>
+        <path d="M150 68l28-21 28 21v65h-56z" fill="#fffefa"/>
+        <path d="M141 71l37-29 37 29-4 5-33-25-33 25z" fill="#37978c"/>
+        <circle cx="178" cy="76" r="10" fill="#e0f4ee"/>
+        <path d="M178 70v6l4 2m-20 23h32v28h-32zM178 101v28" fill="#8dcec1"/>
+        <path d="M158 128h40v6h-40zM157 95h42v6h-42z" fill="#fffefa"/>
+        <path d="M64 129a17 17 0 0 1-16-22c2-7 5-28 16-28s14 21 16 28a17 17 0 0 1-16 22ZM289 128c-24 0-13-42 0-42s24 42 0 42Z" fill="#83c9a4"/>
+        <path d="M64 134v-31m-6 6 6 7 7-8m218 26v-28m-6 6 6 6"/>
+        <path d="M322 134V25h5v109m-22-98h38m-36-6v6m35-6v6m-34 12h33m-30-6v6m28-6v6" fill="#fffefa"/>
+        <path d="M307 31Q265 62 206 33m105 11q-29 19-69 10m100-23q26 27 57 26m-60-13q26 25 60 25" stroke-width="1.5"/>
+        <path d="M315 64h19v24h-19z" fill="#fffefa"/>
+        <path d="m326 68-6 9h8l-5 7M6 134h344m8 0h10"/>
+      </svg>
+    </div>
+    <div id="jobs" class="chips"></div>
+    <form id="job-form" class="adder" autocomplete="off">
+      <label for="job-new">งานใหม่</label>
+      <input id="job-new" type="text" maxlength="80" placeholder="เช่น ชื่อโรงเรียนหรือสถานที่">
+      <button type="submit" class="secondary">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>
+        สร้างงาน
+      </button>
+    </form>
+  </section>
+
+  <section id="place" class="flow-only" data-show="place" aria-labelledby="place-heading">
+    <div class="stage">
+      <h2 id="place-heading"><span class="number">1</span>อาคาร</h2>
+      <div id="buildings" class="chips"></div>
+      <form id="building-form" class="adder" autocomplete="off">
+        <label for="building-new">เพิ่มอาคาร</label>
+        <input id="building-new" type="text" maxlength="80" placeholder="เช่น อาคาร 2">
+        <button type="submit" class="secondary">เพิ่ม</button>
+      </form>
+    </div>
+    <div id="room-step" class="stage" hidden>
+      <h2><span class="number">2</span>ห้องหรือจุด</h2>
+      <div id="rooms" class="chips"></div>
+      <form id="room-form" class="adder" autocomplete="off">
+        <label for="room-new">เพิ่มห้องหรือจุด</label>
+        <input id="room-new" type="text" maxlength="80" placeholder="เช่น ห้อง 201, ตู้ไฟชั้น 1">
+        <button type="submit" class="secondary">เพิ่ม</button>
+      </form>
+    </div>
+    <div id="actions" class="stage" hidden>
+      <h2><span class="number">3</span>จะทำอะไร</h2>
+      <div class="buttons">
+        <button type="button" class="primary" data-go="note">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 7h4l2-3h6l2 3h4a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z"/>
+            <circle cx="12" cy="13" r="4"/>
+          </svg>
+          จดสิ่งที่พบ ถ่ายรูป
+        </button>
+        <button type="button" class="primary" data-go="measure">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3.3 18a10 10 0 1 1 17.4 0H3.3ZM12 5v2m-7 5h2m10 0h2m-6 1 3-5"/>
+            <circle cx="12" cy="14.5" r="1.6"/>
+          </svg>
+          วัดค่า
+        </button>
+        <button type="button" class="primary" data-go="load">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 3h6v5H9zM3 16h6v5H3zm12 0h6v5h-6zM12 8v4m-6 4v-4h12v4"/>
+          </svg>
+          จดโหลดของวงจร
+        </button>
+      </div>
+    </div>
+  </section>
+  <div class="location-line flow-only">
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/>
+    </svg>
+    <p class="hint flow-only" id="where"></p>
+  </div>
+  <section id="form-section" data-show="note measure" aria-labelledby="form-heading">
     <h2 id="form-heading">บันทึกผลสำรวจ</h2>
     <form id="form" novalidate>
       <p class="req-note">ช่องที่มี <span aria-hidden="true">*</span><span class="sr-only">เครื่องหมายดาว</span> จำเป็นต้องกรอก</p>
@@ -33,7 +143,7 @@
           placeholder="เช่น หม้อแปลง ตู้ไฟ สายดิน ปลั๊ก แสงสว่าง">
       </div>
 
-      <div class="field">
+      <div class="field" data-show="">
         <label for="location">ตำแหน่ง</label>
         <input id="location" name="location" type="text" maxlength="200" autocomplete="off"
           aria-describedby="location-hint"
@@ -44,10 +154,10 @@
       <div class="field">
         <label for="observation">รายละเอียด <span aria-hidden="true">*</span><span class="sr-only">(จำเป็น)</span></label>
         <textarea id="observation" name="observation" rows="4" required maxlength="2000"
-          placeholder="สิ่งที่เห็นหรือพบจริง เช่น สายไฟหุ้มฉนวนชำรุด ฝาครอบตู้หลุด"></textarea>
+          placeholder="เช่น ฉนวนสายไฟชำรุด ฝาครอบตู้หลุด"></textarea>
       </div>
 
-      <div class="row">
+      <div class="row" data-show="measure">
         <div class="field">
           <label for="measurement">ค่าที่วัด</label>
           <input id="measurement" name="measurement" type="text" maxlength="200"
@@ -59,12 +169,14 @@
         </div>
       </div>
 
+      <details class="more calc">
+      <summary>เพิ่มช่อง</summary>
       <div class="row">
         <div class="field">
           <label for="source">แหล่งที่มา</label>
           <input id="source" name="source" type="text" maxlength="200" autocomplete="off"
             aria-describedby="source-hint"
-            placeholder="เช่น วัดด้วยมิเตอร์, สอบถามช่าง, ตรวจด้วยสายตา">
+            placeholder="เช่น วัดด้วยมิเตอร์ สอบถามช่าง">
           <p class="hint" id="source-hint">ระบุว่าข้อมูลนี้ได้มาอย่างไร</p>
         </div>
         <div class="field">
@@ -83,8 +195,16 @@
         <p class="hint" id="time-hint">ตั้งค่าเริ่มต้นเป็นเวลาปัจจุบัน แก้ไขได้</p>
       </div>
 
-      <div class="field">
-        <label for="photo">ภาพประกอบ (ไม่บังคับ)</label>
+      </details>
+
+      <div class="field attachment">
+        <label for="photo">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/>
+            <path d="m4 18 5-4 3 2 4-5 5 5"/>
+          </svg>
+          ภาพประกอบ (ไม่บังคับ)
+        </label>
         <input id="photo" name="photo" type="file" accept="image/*" aria-describedby="photo-hint">
         <p class="hint" id="photo-hint">ภาพเก็บในเครื่องนี้เท่านั้น</p>
         <div id="photo-preview" hidden>
@@ -98,17 +218,28 @@
     </form>
   </section>
 
-  <section id="records-section" aria-labelledby="records-heading">
-    <h2 id="records-heading">รายการที่บันทึกไว้ <span id="count" class="count">0</span></h2>
+  <section id="records-section" data-show="summary" aria-labelledby="records-heading">
+    <div class="records-head">
+      <h2 id="records-heading">รายการที่บันทึกไว้ <span id="count" class="count">0</span></h2>
+      <div class="shortcuts flow-only">
+        <a href="#load-section">ตารางโหลด</a>
+        <a href="#export-section">ส่งออก</a>
+      </div>
+    </div>
     <ul id="records" class="records"></ul>
-    <p id="empty" class="empty">ยังไม่มีรายการสำรวจ</p>
+    <p id="empty" class="empty">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M9 5H5v16h14V5h-4M9 3h6v4H9zm0 9h6m-6 4h4"/>
+      </svg>
+      ยังไม่มีรายการสำรวจ
+    </p>
   </section>
 
-  <section id="load-section" aria-labelledby="load-heading">
+  <section id="load-section" data-show="load summary" aria-labelledby="load-heading">
     <h2 id="load-heading">ตารางโหลด <span id="load-count" class="count">0</span></h2>
     <p class="warn" id="load-note" hidden></p>
-    <p class="hint">ช่องที่ยังไม่ทราบให้เว้นว่าง</p>
-    <form id="load-form" novalidate autocomplete="off">
+    <form id="load-form" data-show="load" novalidate autocomplete="off">
+      <p class="hint">ช่องที่ยังไม่ทราบให้เว้นว่าง</p>
       <div class="row">
         <div class="field"><label for="load-panel">ตู้/แผง <span aria-hidden="true">*</span><span class="sr-only">(จำเป็น)</span></label><input id="load-panel" type="text" maxlength="120" autocomplete="off" placeholder="เช่น ตู้ย่อยอาคาร 2 ชั้น 1"></div>
         <div class="field"><label for="load-circuit">วงจร</label><input id="load-circuit" type="text" maxlength="40" autocomplete="off" placeholder="เช่น 1, L1-3"></div>
@@ -118,13 +249,15 @@
         <div class="field"><label for="load-quantity">จำนวน</label><input id="load-quantity" type="text" inputmode="numeric" maxlength="12" autocomplete="off"></div>
         <div class="field"><label for="load-watts">กำลังต่อเครื่อง (W)</label><input id="load-watts" type="text" inputmode="decimal" maxlength="20" autocomplete="off" aria-describedby="load-watts-hint"><p class="hint" id="load-watts-hint">ค่าจากป้ายชื่ออุปกรณ์หรือเอกสาร</p></div>
       </div>
-      <div class="row">
+      <details class="more calc">
+      <summary>เพิ่มช่อง</summary>
+      <div class="row factors">
         <div class="field"><label for="load-phase">เฟส</label>
           <select id="load-phase"><option value="">ยังไม่ทราบ</option><option value="L1">L1 (1 เฟส)</option><option value="L2">L2 (1 เฟส)</option><option value="L3">L3 (1 เฟส)</option><option value="3P">3 เฟส</option></select></div>
         <div class="field"><label for="load-voltage">แรงดันที่ใช้คำนวณ (V)</label><input id="load-voltage" type="text" inputmode="decimal" maxlength="20" autocomplete="off" aria-describedby="load-voltage-hint"><p class="hint" id="load-voltage-hint">1 เฟส: เฟสกับนิวทรัล 3 เฟส: ระหว่างสาย</p></div>
         <div class="field"><label for="load-pf">ตัวประกอบกำลัง (PF)</label><input id="load-pf" type="text" inputmode="decimal" maxlength="10" autocomplete="off" aria-describedby="load-pf-hint"><p class="hint" id="load-pf-hint">มากกว่า 0 ไม่เกิน 1</p></div>
+        <div class="field"><label for="load-df">ตัวประกอบความต้องการ (DF)</label><input id="load-df" type="text" inputmode="decimal" maxlength="10" autocomplete="off" aria-describedby="load-df-hint"><p class="hint" id="load-df-hint">เว้นว่างได้</p></div>
       </div>
-      <div class="field"><label for="load-df">ตัวประกอบความต้องการ (DF)</label><input id="load-df" type="text" inputmode="decimal" maxlength="10" autocomplete="off" aria-describedby="load-df-hint"><p class="hint" id="load-df-hint">เว้นว่างได้</p></div>
       <div class="row">
         <div class="field"><label for="load-breaker">พิกัดเบรกเกอร์ที่พบ</label><input id="load-breaker" type="text" maxlength="60" autocomplete="off" placeholder="เช่น 20 A 1P"></div>
         <div class="field"><label for="load-cable">สายที่พบ</label><input id="load-cable" type="text" maxlength="120" autocomplete="off" placeholder="ชนิดและขนาดตามที่เห็น"></div>
@@ -167,6 +300,7 @@
       </details>
       <div class="field"><label for="load-note-text">หมายเหตุ</label><textarea id="load-note-text" rows="2" maxlength="1000"></textarea></div>
       <label class="check"><input id="load-excluded" type="checkbox"> ไม่นับรวมแถวนี้ในผลรวมและแผนภาพ (เก็บไว้แทนการลบ)</label>
+      </details>
       <div id="load-result" class="calc" role="status" aria-live="polite"></div>
       <div class="buttons">
         <button type="submit" id="load-save" class="primary">บันทึกแถวโหลด</button>
@@ -174,8 +308,14 @@
       </div>
     </form>
 
-    <p id="load-empty" class="empty">ยังไม่มีแถวโหลด</p>
+    <p id="load-empty" class="empty" data-show="summary">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M10 9v11"/>
+      </svg>
+      ยังไม่มีแถวโหลด
+    </p>
 
+    <div class="load-summary" data-show="summary">
     <form id="panel-form" hidden novalidate autocomplete="off">
       <h3>ข้อมูลตู้: <span id="panel-form-name"></span></h3>
       <div class="field"><label for="panel-fed">รับไฟจาก</label><input id="panel-fed" type="text" maxlength="120" placeholder="เช่น ตู้เมนอาคาร 1, หม้อแปลง"></div>
@@ -218,21 +358,22 @@
     </form>
     <div id="load-panels"></div>
 
-    <h3>ร่าง single-line diagram</h3>
+    <h3 id="diagram-title">ร่างแผนภาพเส้นเดียว</h3>
     <p class="warn" id="sld-note" hidden></p>
-    <div id="load-sld" class="scroll"></div>
+    <div id="load-sld" class="scroll" tabindex="0" role="region" aria-labelledby="diagram-title"></div>
 
     <h3>ส่งออกตารางโหลด</h3>
-    <div class="buttons">
+    <div class="buttons exports">
       <button type="button" id="export-load-csv" class="secondary">ตารางโหลด CSV</button>
       <button type="button" id="export-load-md" class="secondary">รายการคำนวณ Markdown</button>
       <button type="button" id="export-load-html" class="secondary">รายการคำนวณและ SLD (HTML)</button>
     </div>
+    </div>
   </section>
 
-  <section id="export-section" aria-labelledby="export-heading">
+  <section id="export-section" data-show="summary" aria-labelledby="export-heading">
     <h2 id="export-heading">ส่งออกและสำรองข้อมูล</h2>
-    <div class="buttons">
+    <div class="buttons exports">
       <button type="button" id="export-csv" class="secondary">ส่งออก CSV</button>
       <button type="button" id="export-md" class="secondary">ส่งออก Markdown</button>
       <button type="button" id="export-html" class="secondary">ส่งออก HTML</button>
@@ -240,11 +381,13 @@
     </div>
 
     <h3>กู้คืนจากไฟล์สำรอง</h3>
-    <div class="field">
-      <label for="restore-file">ไฟล์สำรอง JSON</label>
-      <input id="restore-file" type="file" accept="application/json,.json">
+    <div class="restore-row">
+      <div class="field">
+        <label for="restore-file">ไฟล์สำรอง JSON</label>
+        <input id="restore-file" type="file" accept="application/json,.json">
+      </div>
+      <button type="button" id="restore" class="secondary">รวมข้อมูลจากไฟล์</button>
     </div>
-    <button type="button" id="restore" class="secondary">รวมข้อมูลจากไฟล์</button>
     <p class="hint">ไม่ลบหรือเขียนทับของเดิม</p>
   </section>
 </main>
