@@ -418,7 +418,7 @@ export async function initLoads({ alertBox, clearAlerts, download, stamp }) {
     try {
       await reload();
       render();
-      alertBox('ok', id ? 'แก้ไขแถวโหลดแล้ว (รุ่นเดิมเก็บไว้ในประวัติ)' : 'บันทึกแถวโหลดแล้ว (อยู่ในเครื่องนี้เท่านั้น)');
+      alertBox('ok', id ? 'แก้ไขแถวโหลดแล้ว (รุ่นเดิมเก็บไว้ในประวัติ)' : 'บันทึกแถวโหลดแล้ว');
     } catch (error) {
       alertBox('err', 'บันทึกแล้ว แต่โหลดตารางใหม่ไม่สำเร็จ', [error.message, 'อย่าบันทึกซ้ำ กรุณาโหลดหน้าใหม่']);
     }

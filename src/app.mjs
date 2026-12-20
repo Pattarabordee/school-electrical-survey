@@ -271,7 +271,7 @@ async function onSave(event) {
     $('photo-preview').hidden = true;
     $('time').value = toLocalInput(new Date());
     $('status').selectedIndex = 0; // a status belongs to one record, never carried to the next
-    alertBox('ok', 'บันทึกแล้ว (อยู่ในเครื่องนี้เท่านั้น)');
+    alertBox('ok', 'บันทึกแล้ว');
   } catch (error) {
     alertBox('err', 'บันทึกไม่สำเร็จ', [error.message, 'ข้อมูลในช่องยังอยู่ครบ ลองบันทึกอีกครั้ง หรือส่งออกไฟล์สำรองก่อน']);
   } finally {
