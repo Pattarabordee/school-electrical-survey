@@ -83,7 +83,8 @@
 
   <section id="place" class="flow-only" data-show="place" aria-labelledby="place-heading">
     <div class="stage">
-      <h2 id="place-heading"><span class="number">1</span>อาคาร</h2>
+      <div id="modes" class="chips" role="group" aria-label="โหมด"></div>
+      <h2 id="place-heading"><span class="number">1</span><span id="place-name">อาคาร</span></h2>
       <div id="buildings" class="chips"></div>
       <form id="building-form" class="adder" autocomplete="off">
         <label for="building-new">เพิ่มอาคาร</label>
@@ -103,21 +104,22 @@
     <div id="actions" class="stage" hidden>
       <h2><span class="number">3</span>จะทำอะไร</h2>
       <div class="buttons">
-        <button type="button" class="primary" data-go="note">
+        <button type="button" class="primary quick-only" data-go="note">วัดโหลดที่ตู้เมน</button>
+        <button type="button" class="primary not-quick" data-go="note">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M3 7h4l2-3h6l2 3h4a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z"/>
             <circle cx="12" cy="13" r="4"/>
           </svg>
           จดสิ่งที่พบ ถ่ายรูป
         </button>
-        <button type="button" class="primary" data-go="measure">
+        <button type="button" class="primary not-quick tech" data-go="measure">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M3.3 18a10 10 0 1 1 17.4 0H3.3ZM12 5v2m-7 5h2m10 0h2m-6 1 3-5"/>
             <circle cx="12" cy="14.5" r="1.6"/>
           </svg>
           วัดค่า
         </button>
-        <button type="button" class="primary" data-go="load">
+        <button type="button" class="primary not-quick" data-go="load">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M9 3h6v5H9zM3 16h6v5H3zm12 0h6v5h-6zM12 8v4m-6 4v-4h12v4"/>
           </svg>
@@ -229,6 +231,12 @@
     <ul id="coverage-list" class="records"></ul>
   </section>
 
+  <section id="mains" class="flow-only" data-show="summary" aria-labelledby="mains-heading">
+    <h2 id="mains-heading">โหลดที่ตู้เมน</h2>
+    <ul id="mains-list" class="records"></ul>
+    <p id="mains-total"></p>
+  </section>
+
   <section id="records-section" data-show="summary" aria-labelledby="records-heading">
     <div class="records-head">
       <h2 id="records-heading">รายการที่บันทึกไว้ <span id="count" class="count">0</span></h2>
@@ -262,8 +270,8 @@
         <div class="field"><label for="load-quantity">จำนวน</label><div class="stepper"><button type="button" class="secondary" data-step="-1" aria-label="ลดจำนวน">−</button><input id="load-quantity" type="text" inputmode="numeric" maxlength="12" autocomplete="off"><button type="button" class="secondary" data-step="1" aria-label="เพิ่มจำนวน">+</button></div></div>
         <div class="field"><label for="load-watts">กำลังต่อเครื่อง (W)</label><input id="load-watts" type="text" inputmode="decimal" maxlength="20" autocomplete="off" aria-describedby="load-watts-hint"><p class="hint" id="load-watts-hint">ค่าจากป้ายชื่ออุปกรณ์หรือเอกสาร</p></div>
       </div>
-      <div class="field"><label for="load-measured">กระแสที่วัดได้ (A)</label><input id="load-measured" type="text" inputmode="decimal" maxlength="20" autocomplete="off" placeholder="ค่าจากแคลมป์มิเตอร์"></div>
-      <details class="more calc">
+      <div class="field tech"><label for="load-measured">กระแสที่วัดได้ (A)</label><input id="load-measured" type="text" inputmode="decimal" maxlength="20" autocomplete="off" placeholder="ค่าจากแคลมป์มิเตอร์"></div>
+      <details class="more calc tech">
       <summary>เพิ่มช่อง</summary>
       <div class="row factors">
         <div class="field"><label for="load-phase">เฟส</label>

@@ -1,12 +1,15 @@
 import { HAS_JOB, JOB_ID, jobs, addJob, jobName } from './job.mjs';
 import * as db from './db.mjs';
-import { TEMPLATES, FIELD_HINT, SAFETY_HINT, compose, coverage, coverageText } from './templates.mjs';
+import { TEMPLATES, MAIN, FIELD_HINT, SAFETY_HINT, compose, coverage, coverageText, mainsSummary } from './templates.mjs';
 
 const $ = id => document.getElementById(id);
-const PLACES_KEY = `places:${JOB_ID}`;
+const MODES = { basic: 'คนทั่วไป', full: 'ช่าง', quick: 'วัดที่ตู้เมน' };
+let mode = MODES[localStorage.getItem('mode')] ? localStorage.getItem('mode') : 'basic';
+// the quick mode lists main panels where the others list buildings
+const placesKey = () => `${mode === 'quick' ? 'mains' : 'places'}:${JOB_ID}`;
+const where = () => [building, room].filter(Boolean).join(' · ');
 const TITLES = { note: 'จดสิ่งที่พบ', measure: 'วัดค่า' };
 let places = {}; // { building: [room, ...] }
-try { places = JSON.parse(localStorage.getItem(PLACES_KEY)) || {}; } catch { /* starts empty */ }
 let building = '';
 let room = '';
 
@@ -14,12 +17,12 @@ function show(next) {
   view = next;
   for (const el of document.querySelectorAll('[data-show]')) el.classList.toggle('on', el.dataset.show.split(' ').includes(view));
   if (TITLES[view]) {
-    $('form-heading').textContent = TITLES[view];
-    $('location').value = `${building} · ${room}`;
+    $('form-heading').textContent = mode === 'quick' ? 'วัดโหลดที่ตู้เมน' : TITLES[view];
+    $('location').value = where();
   }
   renderTemplate();
   if (view === 'summary') renderCoverage();
-  $('where').textContent = building && room ? `${building} · ${room}` : '';
+  $('where').textContent = where();
   scrollTo(0, 0);
 }
 
@@ -37,9 +40,9 @@ function chips(box, names, current, pick) {
 
 function renderPlace() {
   chips($('buildings'), Object.keys(places), building, name => { building = name; room = ''; renderPlace(); });
-  $('room-step').hidden = !building;
+  $('room-step').hidden = !building || mode === 'quick';
   chips($('rooms'), places[building] || [], room, name => { room = name; renderPlace(); });
-  $('actions').hidden = !room;
+  $('actions').hidden = mode === 'quick' ? !building : !room;
 }
 
 // One text box adds a building or a room and selects it at once.
@@ -49,7 +52,7 @@ function adder(formId, inputId, add) {
     const name = $(inputId).value.trim();
     if (!name) return;
     add(name);
-    localStorage.setItem(PLACES_KEY, JSON.stringify(places));
+    localStorage.setItem(placesKey(), JSON.stringify(places));
     $(inputId).value = '';
     renderPlace();
   });
@@ -95,6 +98,9 @@ async function renderCoverage() {
     const database = await db.open();
     const records = await db.list(database);
     database.close();
+    const mains = mainsSummary(records);
+    $('mains-list').replaceChildren(...mains.lines.map(text => { const line = document.createElement('li'); line.textContent = text; return line; }));
+    $('mains-total').textContent = mains.total;
     $('coverage-list').replaceChildren(...coverage(records).map(item => {
       const line = document.createElement('li');
       line.textContent = coverageText(item);
@@ -107,6 +113,8 @@ async function renderCoverage() {
 let view = '';
 const templateInputs = () => [...$('template-fields').querySelectorAll('input')];
 function renderTemplate() {
+  if (mode === 'quick') $('template').value = MAIN;
+  $('template').closest('.field').hidden = mode === 'quick';
   const name = view === 'note' ? $('template').value : '';
   const labels = TEMPLATES[name] || [];
   $('template-fields').replaceChildren(...labels.map((label, i) => {
@@ -142,7 +150,6 @@ function countTemplate() {
   $('template-count').textContent = `กรอกแล้ว ${inputs.filter(input => input.value.trim()).length}/${inputs.length}`;
 }
 function templates() {
-  $('template').append(...Object.keys(TEMPLATES).map(name => new Option(name)));
   $('template').addEventListener('change', renderTemplate);
   $('template-fields').addEventListener('input', countTemplate);
   $('form').addEventListener('submit', () => {
@@ -153,6 +160,23 @@ function templates() {
   }, true);
   // a saved record empties the app's own fields; the template's inputs follow
   addEventListener('survey-saved', () => setTimeout(() => { if (!$('observation').value) renderTemplate(); }));
+}
+
+function setMode(next) {
+  mode = next;
+  localStorage.setItem('mode', mode);
+  document.body.dataset.mode = mode;
+  chips($('modes'), Object.values(MODES), MODES[mode], label => setMode(Object.keys(MODES).find(key => MODES[key] === label)));
+  try { places = JSON.parse(localStorage.getItem(placesKey())) || {}; } catch { places = {}; }
+  building = '';
+  room = '';
+  const word = mode === 'quick' ? 'ตู้เมน' : 'อาคาร';
+  $('place-name').textContent = word;
+  $('building-form').querySelector('label').textContent = `เพิ่ม${word}`;
+  $('building-new').placeholder = mode === 'quick' ? 'เช่น ตู้เมนอาคาร 1' : 'เช่น อาคาร 2';
+  // reading currents is not offered to someone who is not a technician
+  $('template').replaceChildren(new Option('ทั่วไป', ''), ...Object.keys(TEMPLATES).filter(name => mode !== 'basic' || name !== MAIN).map(name => new Option(name)));
+  renderPlace();
 }
 
 export function startFlow() {
@@ -182,11 +206,11 @@ export function startFlow() {
   for (const button of document.querySelectorAll('[data-go]')) button.addEventListener('click', () => show(button.dataset.go));
   $('nav-home').addEventListener('click', () => { location.href = location.pathname; });
   // the place is written into the record just before the app reads the form, and again after the app clears it
-  $('form').addEventListener('submit', () => { $('location').value = `${building} · ${room}`; }, true);
+  $('form').addEventListener('submit', () => { $('location').value = where(); }, true);
   // "แก้ไข" in the summary fills the load form, which lives in another step: go there
   new MutationObserver(() => { if (!$('load-cancel').hidden) show('load'); }).observe($('load-cancel'), { attributes: true, attributeFilter: ['hidden'] });
   quickLoads();
   templates();
-  renderPlace();
+  setMode(mode);
   show('place');
 }
