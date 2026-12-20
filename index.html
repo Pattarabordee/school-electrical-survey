@@ -3,9 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#f6f8f9" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#10181b" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#f9fafb">
 <meta name="format-detection" content="telephone=no">
 <title>สำรวจระบบไฟฟ้า (เครื่องนี้เท่านั้น)</title>
 <link rel="stylesheet" href="styles.css">
@@ -14,15 +13,7 @@
 <a class="skip" href="#form">ข้ามไปที่แบบบันทึก</a>
 <header>
   <h1>สำรวจระบบไฟฟ้า</h1>
-  <p class="scope">บันทึกในเบราว์เซอร์นี้เท่านั้น ไม่ซิงก์ ไม่มีบัญชีผู้ใช้ <strong>ใช้ได้ทีละคนบนเครื่องเดียว ไม่รองรับผู้ใช้หลายคน</strong> และไม่ส่งข้อมูลออกจากเครื่อง</p>
-  <p class="warn" role="note">
-    ข้อมูลทั้งหมดเป็น <strong>ผลการสำรวจ</strong> ที่ยังไม่ผ่านการตรวจสอบ ตารางโหลดและแผนภาพเป็นร่างจากค่าที่กรอก ไม่ใช่ผลออกแบบทางวิศวกรรม
-    และไม่ใช่คู่มือการทำงาน ต้องให้วิศวกรตรวจสอบก่อนนำไปใช้
-  </p>
-  <p class="warn" role="note">
-    ที่เก็บข้อมูลของเบราว์เซอร์ไม่ใช่ที่สำรองข้อมูลที่เชื่อถือได้ ข้อมูลอาจหายเมื่อล้างข้อมูลเบราว์เซอร์ ใช้โหมดส่วนตัว หรือรีเซ็ตเครื่อง
-    กรุณาส่งออกไฟล์สำรอง (JSON) เป็นระยะ
-  </p>
+  <p class="scope">ข้อมูลเก็บในเบราว์เซอร์นี้เท่านั้น เป็นผลสำรวจที่ยังไม่ผ่านวิศวกรตรวจ</p>
 </header>
 
 <div id="storage-status" class="notice" role="status" aria-live="polite">กำลังเปิดที่เก็บข้อมูล…</div>
@@ -55,7 +46,7 @@
         <textarea id="observation" name="observation" rows="4" required maxlength="2000"
           aria-describedby="observation-hint"
           placeholder="สิ่งที่เห็นหรือพบจริง เช่น สายไฟหุ้มฉนวนชำรุด ฝาครอบตู้หลุด"></textarea>
-        <p class="hint" id="observation-hint">อธิบายสิ่งที่พบ ไม่ต้องสรุปเป็นคำแนะนำทางวิศวกรรม</p>
+        <p class="hint" id="observation-hint">อธิบายสิ่งที่พบ</p>
       </div>
 
       <div class="row">
@@ -63,7 +54,7 @@
           <label for="measurement">ค่าที่วัด</label>
           <input id="measurement" name="measurement" type="text" maxlength="200"
             autocomplete="off" aria-describedby="measurement-hint" placeholder="เว้นว่างได้ถ้ายังไม่ได้วัด">
-          <p class="hint" id="measurement-hint">กรอกได้ทั้งค่าบวกและค่าลบ เว้นว่างได้ถ้ายังไม่ได้วัด (ค่า 0 จะถูกเก็บไว้เป็น 0) และพิมพ์ค่าที่มิเตอร์อ่านได้ เช่น OL หรือ &lt;0.5 ได้</p>
+          <p class="hint" id="measurement-hint">เว้นว่างได้ถ้ายังไม่ได้วัด</p>
         </div>
         <div class="field">
           <label for="unit">หน่วย</label>
@@ -86,7 +77,7 @@
             <option value="ตรวจแล้ว">ตรวจแล้ว</option>
             <option value="ต้องตรวจซ้ำ">ต้องตรวจซ้ำ</option>
           </select>
-          <p class="hint" id="status-hint">สถานะนี้เป็นเพียงการจดบันทึก ไม่ใช่การรับรองทางวิศวกรรม</p>
+          <p class="hint" id="status-hint">สำหรับจดบันทึกเท่านั้น</p>
         </div>
       </div>
 
@@ -99,7 +90,7 @@
       <div class="field">
         <label for="photo">ภาพประกอบ (ไม่บังคับ)</label>
         <input id="photo" name="photo" type="file" accept="image/*" aria-describedby="photo-hint">
-        <p class="hint" id="photo-hint">ภาพจะถูกย่อขนาดและเก็บไว้ในเครื่องนี้เท่านั้น ภาพอาจมีข้อมูลส่วนบุคคล ใบหน้า หรือตำแหน่งที่ตั้ง</p>
+        <p class="hint" id="photo-hint">ภาพเก็บในเครื่องนี้เท่านั้น</p>
         <div id="photo-preview" hidden>
           <img id="photo-img" alt="ตัวอย่างภาพที่จะบันทึกกับรายการนี้">
           <button type="button" id="photo-clear" class="secondary">นำภาพออก</button>
@@ -113,15 +104,14 @@
 
   <section id="records-section" aria-labelledby="records-heading">
     <h2 id="records-heading">รายการที่บันทึกไว้ <span id="count" class="count">0</span></h2>
-    <p class="hint">บันทึกซ้ำแล้วไม่มีปุ่มลบ เพื่อกันข้อมูลหายโดยไม่ตั้งใจ ให้ส่งออกก่อนแล้วค่อยล้างข้อมูลเองในเบราว์เซอร์</p>
     <ul id="records" class="records"></ul>
     <p id="empty" class="empty">ยังไม่มีรายการสำรวจ</p>
   </section>
 
   <section id="load-section" aria-labelledby="load-heading">
     <h2 id="load-heading">ตารางโหลด <span id="load-count" class="count">0</span></h2>
-    <p class="warn" id="load-note"></p>
-    <p class="hint">บันทึกในเครื่องนี้ รวมอยู่ในไฟล์สำรอง JSON ช่องที่ยังไม่ทราบให้เว้นว่าง ระบบจะแสดง "รอตรวจสอบ" และไม่เดาค่าแทน</p>
+    <p class="warn" id="load-note" hidden></p>
+    <p class="hint">ช่องที่ยังไม่ทราบให้เว้นว่าง</p>
     <form id="load-form" novalidate autocomplete="off">
       <div class="row">
         <div class="field"><label for="load-panel">ตู้/แผง <span aria-hidden="true">*</span><span class="sr-only">(จำเป็น)</span></label><input id="load-panel" type="text" maxlength="120" autocomplete="off" placeholder="เช่น ตู้ย่อยอาคาร 2 ชั้น 1"></div>
@@ -135,17 +125,17 @@
       <div class="row">
         <div class="field"><label for="load-phase">เฟส</label>
           <select id="load-phase"><option value="">ยังไม่ทราบ</option><option value="L1">L1 (1 เฟส)</option><option value="L2">L2 (1 เฟส)</option><option value="L3">L3 (1 เฟส)</option><option value="3P">3 เฟส</option></select></div>
-        <div class="field"><label for="load-voltage">แรงดันที่ใช้คำนวณ (V)</label><input id="load-voltage" type="text" inputmode="decimal" maxlength="20" autocomplete="off" aria-describedby="load-voltage-hint"><p class="hint" id="load-voltage-hint">1 เฟสใช้แรงดันเฟสกับนิวทรัล 3 เฟสใช้แรงดันระหว่างสาย กรอกค่าที่วัดหรือค่าจากเอกสาร</p></div>
-        <div class="field"><label for="load-pf">ตัวประกอบกำลัง (PF)</label><input id="load-pf" type="text" inputmode="decimal" maxlength="10" autocomplete="off" aria-describedby="load-pf-hint"><p class="hint" id="load-pf-hint">มากกว่า 0 ไม่เกิน 1 จากป้ายชื่อหรือการวัด</p></div>
+        <div class="field"><label for="load-voltage">แรงดันที่ใช้คำนวณ (V)</label><input id="load-voltage" type="text" inputmode="decimal" maxlength="20" autocomplete="off" aria-describedby="load-voltage-hint"><p class="hint" id="load-voltage-hint">1 เฟส: เฟสกับนิวทรัล 3 เฟส: ระหว่างสาย</p></div>
+        <div class="field"><label for="load-pf">ตัวประกอบกำลัง (PF)</label><input id="load-pf" type="text" inputmode="decimal" maxlength="10" autocomplete="off" aria-describedby="load-pf-hint"><p class="hint" id="load-pf-hint">มากกว่า 0 ไม่เกิน 1</p></div>
       </div>
-      <div class="field"><label for="load-df">ตัวประกอบความต้องการ (DF) ถ้ามีผู้กำหนด</label><input id="load-df" type="text" inputmode="decimal" maxlength="10" autocomplete="off" aria-describedby="load-df-hint"><p class="hint" id="load-df-hint">เว้นว่างได้ ระบบไม่มีค่าตั้งต้นและไม่ตรวจค่านี้กับมาตรฐาน ให้กรอกเฉพาะค่าที่วิศวกรหรือเอกสารกำหนด และระบุที่มา ตาม วสท. 022001-22 ข้อ 3.2.3.6 ดีมานด์แฟกเตอร์ตามข้อ 3.2.3 ใช้กับการคำนวณสายป้อนเท่านั้น ห้ามใช้กับวงจรย่อย</p></div>
+      <div class="field"><label for="load-df">ตัวประกอบความต้องการ (DF)</label><input id="load-df" type="text" inputmode="decimal" maxlength="10" autocomplete="off" aria-describedby="load-df-hint"><p class="hint" id="load-df-hint">เว้นว่างได้</p></div>
       <div class="row">
         <div class="field"><label for="load-breaker">พิกัดเบรกเกอร์ที่พบ</label><input id="load-breaker" type="text" maxlength="60" autocomplete="off" placeholder="เช่น 20 A 1P"></div>
         <div class="field"><label for="load-cable">สายที่พบ</label><input id="load-cable" type="text" maxlength="120" autocomplete="off" placeholder="ชนิดและขนาดตามที่เห็น"></div>
       </div>
       <details id="load-check-fields" class="calc">
-        <summary>ค่าสำหรับเทียบเบื้องต้นกับมาตรฐาน (เว้นว่างได้)</summary>
-        <p class="hint" id="check-note"></p>
+        <summary>ค่าสำหรับเทียบกับมาตรฐาน (เว้นว่างได้)</summary>
+        <p class="hint" id="check-note" hidden></p>
         <div class="row">
           <div class="field"><label for="load-breaker-amps">พิกัดเบรกเกอร์ (A)</label><input id="load-breaker-amps" type="text" inputmode="decimal" maxlength="20"></div>
           <div class="field"><label for="load-cable-size">ขนาดสาย (ตร.มม.)</label><input id="load-cable-size" type="text" inputmode="decimal" maxlength="20"></div>
@@ -156,17 +146,17 @@
           <div class="field"><label for="load-vd">แรงดันตกจากตาราง (mV/A/m)</label><input id="load-vd" type="text" inputmode="decimal" maxlength="20"></div>
         </div>
         <div class="row">
-          <div class="field"><label for="load-amp-table">เปิดตารางขนาดกระแสของสาย ตารางที่ 5-20 (พีวีซีในท่อ) 5-21 (เกาะผนัง) 5-27 (XLPE ในท่อ) 5-23 (พีวีซีฝังดิน) หรือ 5-29 (XLPE ฝังดิน) ของ วสท. 022001-22 (ใช้ขนาดสายที่กรอกไว้)</label><select id="load-amp-table"></select></div>
-          <div class="field"><label for="load-amp-temp">อุณหภูมิโดยรอบ (ตัวคูณตามตารางที่ 5-43 ตามฉนวนของคอลัมน์ที่เลือก หรือตารางที่ 5-44 เมื่อเลือกตารางฝังดิน เลือกคอลัมน์ก่อน)</label><select id="load-amp-temp"></select></div>
-          <div class="field"><label for="load-amp-group">จำนวนกลุ่มวงจรในท่อเดียวกัน หรือที่เดินเกาะผนังเรียงกัน ไม่ใช่จำนวนวงจรที่วางเรียงกันในดิน (ตัวคูณตามตารางที่ 5-8 ตามคอลัมน์ที่เลือก เลือกคอลัมน์ก่อน)</label><select id="load-amp-group"></select></div>
-          <div class="field"><label for="load-amp-rows">วงจรที่วางเรียงกันแนวระดับในดิน และระยะห่างระหว่างผิวนอกของเคเบิลหรือท่อ (ตัวคูณตามตารางที่ 5-45 ฝังดินโดยตรง หรือ 5-46 ร้อยท่อฝังดิน ใช้กับตารางฝังดินเท่านั้น เลือกคอลัมน์ก่อน)</label><select id="load-amp-rows"></select></div>
+          <div class="field"><label for="load-amp-table">ตารางขนาดกระแสของสาย</label><select id="load-amp-table"></select></div>
+          <div class="field"><label for="load-amp-temp">อุณหภูมิโดยรอบ</label><select id="load-amp-temp"></select></div>
+          <div class="field"><label for="load-amp-group">จำนวนกลุ่มวงจร (ในท่อหรือเกาะผนัง)</label><select id="load-amp-group"></select></div>
+          <div class="field"><label for="load-amp-rows">วงจรที่วางเรียงกันในดิน</label><select id="load-amp-rows"></select></div>
           <div class="field"><button type="button" id="load-amp-fill">ใส่ค่าขนาดกระแส (A) จากตาราง</button></div>
         </div>
         <div class="row">
-          <div class="field"><label for="load-vd-table">เปิดตารางแรงดันตก ภาคผนวก ฐ ของ วสท. 022001-22 (ใช้ขนาดสายที่กรอกไว้)</label><select id="load-vd-table"></select></div>
+          <div class="field"><label for="load-vd-table">ตารางแรงดันตก</label><select id="load-vd-table"></select></div>
           <div class="field"><button type="button" id="load-vd-fill">ใส่ค่า mV/A/m จากตาราง</button></div>
         </div>
-        <div class="field"><label for="load-kind">ชนิดโหลดที่ใช้เทียบ (เลือกเมื่อเป็นเต้ารับใช้งานทั่วไป มอเตอร์ หรือเครื่องปรับอากาศแยกห้อง ผู้ใช้เป็นผู้ตัดสิน)</label><select id="load-kind"></select></div>
+        <div class="field"><label for="load-kind">ชนิดโหลด</label><select id="load-kind"></select></div>
       </details>
       <div class="row">
         <div class="field"><label for="load-origin">ประเภทรายการ</label>
@@ -176,7 +166,7 @@
       </div>
       <div class="field"><label for="load-source">แหล่งที่มาของค่า (ทั้งแถว)</label><input id="load-source" type="text" maxlength="200" autocomplete="off" placeholder="เช่น ป้ายชื่ออุปกรณ์, วัดด้วยแคลมป์มิเตอร์, แบบเดิม"></div>
       <details id="load-sources" class="calc">
-        <summary>ที่มาและสถานะรายค่า (กรอกเมื่อค่าใดต่างจากที่มาหรือสถานะของทั้งแถว)</summary>
+        <summary>ที่มาและสถานะรายค่า</summary>
         <div id="load-source-fields" class="row"></div>
       </details>
       <div class="field"><label for="load-note-text">หมายเหตุ</label><textarea id="load-note-text" rows="2" maxlength="1000"></textarea></div>
@@ -192,13 +182,12 @@
 
     <form id="panel-form" hidden novalidate autocomplete="off">
       <h3>ข้อมูลตู้: <span id="panel-form-name"></span></h3>
-      <p class="hint">บันทึกเฉพาะสิ่งที่พบหรือมีเอกสารยืนยัน ช่องที่ยังไม่ทราบให้เว้นว่าง การแก้ไขจะเก็บรุ่นเดิมไว้</p>
       <div class="field"><label for="panel-fed">รับไฟจาก</label><input id="panel-fed" type="text" maxlength="120" placeholder="เช่น ตู้เมนอาคาร 1, หม้อแปลง"></div>
       <div class="row">
         <div class="field"><label for="panel-main">เบรกเกอร์เมนที่พบ</label><input id="panel-main" type="text" maxlength="60"></div>
         <div class="field"><label for="panel-feeder">สายป้อนที่พบ</label><input id="panel-feeder" type="text" maxlength="120"></div>
       </div>
-      <p class="hint">ค่าสำหรับเทียบสายป้อนเบื้องต้นกับมาตรฐาน (เว้นว่างได้) ใช้เงื่อนไขเดียวกับหมายเหตุผลเทียบเบื้องต้นของแถวโหลด</p>
+      <p class="hint">ค่าสำหรับเทียบสายป้อน (เว้นว่างได้)</p>
       <div class="row">
         <div class="field"><label for="panel-main-amps">พิกัดเบรกเกอร์เมน (A)</label><input id="panel-main-amps" type="text" inputmode="decimal" maxlength="20"></div>
         <div class="field"><label for="panel-feeder-size">ขนาดสายป้อน (ตร.มม.)</label><input id="panel-feeder-size" type="text" inputmode="decimal" maxlength="20"></div>
@@ -210,14 +199,14 @@
         <div class="field"><label for="panel-feeder-voltage">แรงดันของสายป้อนที่ใช้คิดร้อยละ (V)</label><input id="panel-feeder-voltage" type="text" inputmode="decimal" maxlength="20"></div>
       </div>
       <div class="row">
-        <div class="field"><label for="panel-amp-table">เปิดตารางขนาดกระแสของสาย ตารางที่ 5-20 (พีวีซีในท่อ) 5-21 (เกาะผนัง) 5-27 (XLPE ในท่อ) 5-23 (พีวีซีฝังดิน) หรือ 5-29 (XLPE ฝังดิน) ของ วสท. 022001-22 (ใช้ขนาดสายป้อนที่กรอกไว้)</label><select id="panel-amp-table"></select></div>
-          <div class="field"><label for="panel-amp-temp">อุณหภูมิโดยรอบ (ตัวคูณตามตารางที่ 5-43 ตามฉนวนของคอลัมน์ที่เลือก หรือตารางที่ 5-44 เมื่อเลือกตารางฝังดิน เลือกคอลัมน์ก่อน)</label><select id="panel-amp-temp"></select></div>
-          <div class="field"><label for="panel-amp-group">จำนวนกลุ่มวงจรในท่อเดียวกัน หรือที่เดินเกาะผนังเรียงกัน ไม่ใช่จำนวนวงจรที่วางเรียงกันในดิน (ตัวคูณตามตารางที่ 5-8 ตามคอลัมน์ที่เลือก เลือกคอลัมน์ก่อน)</label><select id="panel-amp-group"></select></div>
-          <div class="field"><label for="panel-amp-rows">วงจรที่วางเรียงกันแนวระดับในดิน และระยะห่างระหว่างผิวนอกของเคเบิลหรือท่อ (ตัวคูณตามตารางที่ 5-45 ฝังดินโดยตรง หรือ 5-46 ร้อยท่อฝังดิน ใช้กับตารางฝังดินเท่านั้น เลือกคอลัมน์ก่อน)</label><select id="panel-amp-rows"></select></div>
+        <div class="field"><label for="panel-amp-table">ตารางขนาดกระแสของสาย</label><select id="panel-amp-table"></select></div>
+          <div class="field"><label for="panel-amp-temp">อุณหภูมิโดยรอบ</label><select id="panel-amp-temp"></select></div>
+          <div class="field"><label for="panel-amp-group">จำนวนกลุ่มวงจร (ในท่อหรือเกาะผนัง)</label><select id="panel-amp-group"></select></div>
+          <div class="field"><label for="panel-amp-rows">วงจรที่วางเรียงกันในดิน</label><select id="panel-amp-rows"></select></div>
         <div class="field"><button type="button" id="panel-amp-fill">ใส่ค่าขนาดกระแส (A) จากตาราง</button></div>
       </div>
       <div class="row">
-        <div class="field"><label for="panel-vd-table">เปิดตารางแรงดันตก ภาคผนวก ฐ ของ วสท. 022001-22 (ใช้ขนาดสายป้อนที่กรอกไว้)</label><select id="panel-vd-table"></select></div>
+        <div class="field"><label for="panel-vd-table">ตารางแรงดันตก</label><select id="panel-vd-table"></select></div>
         <div class="field"><button type="button" id="panel-vd-fill">ใส่ค่า mV/A/m จากตาราง</button></div>
       </div>
       <div class="row">
@@ -234,7 +223,7 @@
     <div id="load-panels"></div>
 
     <h3>ร่าง single-line diagram</h3>
-    <p class="warn" id="sld-note"></p>
+    <p class="warn" id="sld-note" hidden></p>
     <div id="load-sld" class="scroll"></div>
 
     <h3>ส่งออกตารางโหลด</h3>
@@ -247,28 +236,23 @@
 
   <section id="export-section" aria-labelledby="export-heading">
     <h2 id="export-heading">ส่งออกและสำรองข้อมูล</h2>
-    <p class="hint">ไฟล์ทั้งหมดสร้างในเครื่องนี้ ไม่มีการอัปโหลด</p>
     <div class="buttons">
       <button type="button" id="export-csv" class="secondary">ส่งออก CSV</button>
       <button type="button" id="export-md" class="secondary">ส่งออก Markdown</button>
       <button type="button" id="export-html" class="secondary">ส่งออก HTML</button>
       <button type="button" id="backup-json" class="secondary">สำรองข้อมูล (JSON)</button>
     </div>
-    <p class="warn">ไฟล์ HTML เท่านั้นที่ฝังภาพถ่ายไว้ ควรตรวจก่อนส่งต่อ เพราะภาพอาจมีข้อมูลส่วนบุคคล</p>
 
-    <h3>กู้คืนจากไฟล์สำรอง (รวมข้อมูล ไม่ลบของเดิม)</h3>
+    <h3>กู้คืนจากไฟล์สำรอง</h3>
     <div class="field">
       <label for="restore-file">ไฟล์สำรอง JSON</label>
       <input id="restore-file" type="file" accept="application/json,.json">
     </div>
     <button type="button" id="restore" class="secondary">รวมข้อมูลจากไฟล์</button>
-    <p class="hint">รายการที่มีอยู่จะไม่ถูกเขียนทับหรือลบ รายการซ้ำจะถูกรายงานและข้ามไป</p>
+    <p class="hint">ไม่ลบหรือเขียนทับของเดิม</p>
   </section>
 </main>
 
-<footer>
-  <p>ต้นแบบนี้ทำงานในเบราว์เซอร์เดียวเท่านั้น ยังไม่มีระบบหลายผู้ใช้ การเข้าสู่ระบบ หรือการซิงก์</p>
-</footer>
 
 <script type="module" src="src/app.mjs"></script>
 </body>

@@ -178,6 +178,7 @@ export async function initLoads({ alertBox, clearAlerts, download, stamp }) {
     panelDatabase = await db.open(db.PANELS_DB);
   } catch (error) {
     panelProblem = `ใช้ที่เก็บข้อมูลตู้ไม่ได้: ${error.message}`;
+    $('sld-note').hidden = false; // a storage failure is the one note the page still shows
     $('sld-note').textContent = `${panelProblem} แผนภาพด้านล่างจึงไม่มีข้อมูลต้นทางของตู้ · ${SLD_NOTE}`;
   }
   try {
@@ -333,7 +334,11 @@ export async function initLoads({ alertBox, clearAlerts, download, stamp }) {
       const block = el('div');
       const feederList = el('ul', undefined, 'calc');
       for (const line of feederLines(record, loads, panels)) feederList.append(el('li', `เทียบสายป้อน ${line}`));
-      block.append(el('h3', `ตู้/แผง: ${group.panel}`), feed, feedButton, feederList, scroll, el('p', totalText(group), 'total'), details);
+      // closed by default: the page shows fields first, the long comparison text on request
+      const feederBox = el('details', undefined, 'calc');
+      feederBox.append(el('summary', `ผลเทียบสายป้อน (${feederList.children.length})`), feederList);
+      feederBox.hidden = !feederList.children.length;
+      block.append(el('h3', `ตู้/แผง: ${group.panel}`), feed, feedButton, feederBox, scroll, el('p', totalText(group), 'total'), details);
       return block;
     });
     const orphans = orphanPanels(loads, panels);
