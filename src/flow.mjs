@@ -1,5 +1,6 @@
 import { HAS_JOB, JOB_ID, jobs, addJob, jobName } from './job.mjs';
 import * as db from './db.mjs';
+import { TEMPLATES, compose } from './templates.mjs';
 
 const $ = id => document.getElementById(id);
 const PLACES_KEY = `places:${JOB_ID}`;
@@ -9,12 +10,14 @@ try { places = JSON.parse(localStorage.getItem(PLACES_KEY)) || {}; } catch { /* 
 let building = '';
 let room = '';
 
-function show(view) {
+function show(next) {
+  view = next;
   for (const el of document.querySelectorAll('[data-show]')) el.classList.toggle('on', el.dataset.show.split(' ').includes(view));
   if (TITLES[view]) {
     $('form-heading').textContent = TITLES[view];
     $('location').value = `${building} · ${room}`;
   }
+  renderTemplate();
   $('where').textContent = building && room ? `${building} · ${room}` : '';
   scrollTo(0, 0);
 }
@@ -86,6 +89,51 @@ function quickLoads() {
   known();
 }
 
+// Equipment templates in the note step: one input per item to collect, folded into the record's category and detail on save.
+let view = '';
+const templateInputs = () => [...$('template-fields').querySelectorAll('input')];
+function renderTemplate() {
+  const name = view === 'note' ? $('template').value : '';
+  const labels = TEMPLATES[name] || [];
+  $('template-fields').replaceChildren(...labels.map((label, i) => {
+    const field = document.createElement('div');
+    field.className = 'field';
+    const text = document.createElement('label');
+    const input = document.createElement('input');
+    input.id = `template-${i}`;
+    input.type = 'text';
+    input.maxLength = 120;
+    input.autocomplete = 'off';
+    text.htmlFor = input.id;
+    text.textContent = label;
+    field.append(text, input);
+    return field;
+  }));
+  // the template stands in for the two free-text fields; the detail box stays as a note
+  $('category').closest('.field').hidden = !!name;
+  $('observation').previousElementSibling.firstChild.textContent = name ? 'หมายเหตุ ' : 'รายละเอียด ';
+  for (const mark of $('observation').previousElementSibling.querySelectorAll('span')) mark.hidden = !!name;
+  countTemplate();
+}
+function countTemplate() {
+  const inputs = templateInputs();
+  $('template-count').hidden = !inputs.length;
+  $('template-count').textContent = `กรอกแล้ว ${inputs.filter(input => input.value.trim()).length}/${inputs.length}`;
+}
+function templates() {
+  $('template').append(...Object.keys(TEMPLATES).map(name => new Option(name)));
+  $('template').addEventListener('change', renderTemplate);
+  $('template-fields').addEventListener('input', countTemplate);
+  $('form').addEventListener('submit', () => {
+    const name = view === 'note' ? $('template').value : '';
+    if (!name) return;
+    $('category').value = name;
+    $('observation').value = compose(name, templateInputs().map(input => input.value), $('observation').value);
+  }, true);
+  // a saved record empties the app's own fields; the template's inputs follow
+  addEventListener('survey-saved', () => setTimeout(() => { if (!$('observation').value) renderTemplate(); }));
+}
+
 export function startFlow() {
   if (new URLSearchParams(location.search).has('all')) {
     // every section at once, as the page was before the steps: used by the browser tests
@@ -117,6 +165,7 @@ export function startFlow() {
   // "แก้ไข" in the summary fills the load form, which lives in another step: go there
   new MutationObserver(() => { if (!$('load-cancel').hidden) show('load'); }).observe($('load-cancel'), { attributes: true, attributeFilter: ['hidden'] });
   quickLoads();
+  templates();
   renderPlace();
   show('place');
 }

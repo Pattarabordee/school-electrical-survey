@@ -137,6 +137,12 @@
     <form id="form" novalidate>
       <p class="req-note">ช่องที่มี <span aria-hidden="true">*</span><span class="sr-only">เครื่องหมายดาว</span> จำเป็นต้องกรอก</p>
 
+      <div class="field flow-only" data-show="note">
+        <label for="template">อุปกรณ์</label>
+        <select id="template"><option value="">ทั่วไป</option></select>
+        <p class="hint" id="template-count" role="status" hidden></p>
+      </div>
+      <div id="template-fields" class="flow-only" data-show="note"></div>
       <div class="field">
         <label for="category">ประเภท <span aria-hidden="true">*</span><span class="sr-only">(จำเป็น)</span></label>
         <input id="category" name="category" type="text" required maxlength="80" autocomplete="off"
