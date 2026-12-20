@@ -655,3 +655,5 @@ input::file-selector-button {
 .stepper { display: flex; gap: .5rem; }
 .stepper input { flex: 1 1 auto; min-width: 0; }
 .stepper button { flex: none; min-width: 44px; }
+
+#template-fields .field { margin-bottom: 1rem; }
