@@ -1,6 +1,6 @@
 import { HAS_JOB, JOB_ID, jobs, addJob, jobName } from './job.mjs';
 import * as db from './db.mjs';
-import { TEMPLATES, compose } from './templates.mjs';
+import { TEMPLATES, FIELD_HINT, SAFETY_HINT, compose, coverage, coverageText } from './templates.mjs';
 
 const $ = id => document.getElementById(id);
 const PLACES_KEY = `places:${JOB_ID}`;
@@ -18,6 +18,7 @@ function show(next) {
     $('location').value = `${building} · ${room}`;
   }
   renderTemplate();
+  if (view === 'summary') renderCoverage();
   $('where').textContent = building && room ? `${building} · ${room}` : '';
   scrollTo(0, 0);
 }
@@ -89,6 +90,19 @@ function quickLoads() {
   known();
 }
 
+async function renderCoverage() {
+  try {
+    const database = await db.open();
+    const records = await db.list(database);
+    database.close();
+    $('coverage-list').replaceChildren(...coverage(records).map(item => {
+      const line = document.createElement('li');
+      line.textContent = coverageText(item);
+      return line;
+    }));
+  } catch { /* the record list below still shows what is saved */ }
+}
+
 // Equipment templates in the note step: one input per item to collect, folded into the record's category and detail on save.
 let view = '';
 const templateInputs = () => [...$('template-fields').querySelectorAll('input')];
@@ -104,11 +118,18 @@ function renderTemplate() {
     input.type = 'text';
     input.maxLength = 120;
     input.autocomplete = 'off';
+    input.placeholder = FIELD_HINT;
     text.htmlFor = input.id;
     text.textContent = label;
     field.append(text, input);
     return field;
   }));
+  if (name) {
+    const safety = document.createElement('p');
+    safety.className = 'hint';
+    safety.textContent = SAFETY_HINT;
+    $('template-fields').prepend(safety);
+  }
   // the template stands in for the two free-text fields; the detail box stays as a note
   $('category').closest('.field').hidden = !!name;
   $('observation').previousElementSibling.firstChild.textContent = name ? 'หมายเหตุ ' : 'รายละเอียด ';

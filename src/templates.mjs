@@ -23,3 +23,17 @@ export function compose(name, values, note = '') {
     missing.length ? `ยังไม่ได้ข้อมูล (${missing.length}/${labels.length}): ${missing.join(', ')}` : `ข้อมูลครบ ${labels.length} รายการ`,
   ].filter(Boolean).join('\n');
 }
+
+// For someone who is not an engineer: nothing here asks them to open or touch equipment.
+export const FIELD_HINT = 'ไม่ทราบให้เว้นว่าง แล้วถ่ายรูปป้าย';
+export const SAFETY_HINT = 'อ่านจากป้ายและถ่ายรูปจากด้านนอก ไม่ต้องเปิดฝาหรือแตะอุปกรณ์';
+
+// What the job has for each kind of equipment, from its saved records (newest first): how many, and how many items the newest still lacks.
+export function coverage(records) {
+  return Object.keys(TEMPLATES).map(name => {
+    const found = records.filter(record => record.category === name);
+    const gap = /ยังไม่ได้ข้อมูล \((\d+)\//.exec(found[0]?.observation || '');
+    return { name, count: found.length, missing: gap ? Number(gap[1]) : 0 };
+  });
+}
+export const coverageText = ({ name, count, missing }) => `${name}: ${count ? `${count} รายการ${missing ? ` ขาด ${missing} ข้อ` : ''}` : 'ยังไม่มี'}`;
