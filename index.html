@@ -251,6 +251,7 @@
         <div class="field"><label for="load-quantity">จำนวน</label><div class="stepper"><button type="button" class="secondary" data-step="-1" aria-label="ลดจำนวน">−</button><input id="load-quantity" type="text" inputmode="numeric" maxlength="12" autocomplete="off"><button type="button" class="secondary" data-step="1" aria-label="เพิ่มจำนวน">+</button></div></div>
         <div class="field"><label for="load-watts">กำลังต่อเครื่อง (W)</label><input id="load-watts" type="text" inputmode="decimal" maxlength="20" autocomplete="off" aria-describedby="load-watts-hint"><p class="hint" id="load-watts-hint">ค่าจากป้ายชื่ออุปกรณ์หรือเอกสาร</p></div>
       </div>
+      <div class="field"><label for="load-measured">กระแสที่วัดได้ (A)</label><input id="load-measured" type="text" inputmode="decimal" maxlength="20" autocomplete="off" placeholder="ค่าจากแคลมป์มิเตอร์"></div>
       <details class="more calc">
       <summary>เพิ่มช่อง</summary>
       <div class="row factors">
@@ -321,6 +322,7 @@
     <form id="panel-form" hidden novalidate autocomplete="off">
       <h3>ข้อมูลตู้: <span id="panel-form-name"></span></h3>
       <div class="field"><label for="panel-fed">รับไฟจาก</label><input id="panel-fed" type="text" maxlength="120" placeholder="เช่น ตู้เมนอาคาร 1, หม้อแปลง"></div>
+      <div class="field"><label for="panel-measured">กระแสที่วัดได้ที่เมน (A)</label><input id="panel-measured" type="text" inputmode="decimal" maxlength="20" placeholder="ค่าจากแคลมป์มิเตอร์"></div>
       <div class="row">
         <div class="field"><label for="panel-main">เบรกเกอร์เมนที่พบ</label><input id="panel-main" type="text" maxlength="60"></div>
         <div class="field"><label for="panel-feeder">สายป้อนที่พบ</label><input id="panel-feeder" type="text" maxlength="120"></div>

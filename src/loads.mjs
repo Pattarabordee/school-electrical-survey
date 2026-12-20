@@ -32,6 +32,7 @@ export const LOAD_FIELDS = [
   ['description', 'โหลด', 200],
   ['quantity', 'จำนวน', 12],
   ['watts', 'กำลังต่อเครื่อง (W)', 20],
+  ['measuredAmps', 'กระแสที่วัดได้ (A)', 20],
   ['phase', 'เฟส', 4],
   ['voltage', 'แรงดันที่ใช้คำนวณ (V)', 20],
   ['powerFactor', 'ตัวประกอบกำลัง', 10],
@@ -65,6 +66,7 @@ export const PANEL_FIELDS = [
   ['fedFrom', 'รับไฟจาก', 120],
   ['mainBreaker', 'เบรกเกอร์เมนที่พบ', 60],
   ['feederCable', 'สายป้อนที่พบ', 120],
+  ['measuredAmps', 'กระแสที่วัดได้ที่เมน (A)', 20],
   ['mainAmps', 'พิกัดเบรกเกอร์เมน (A)', 20],
   ['feederSize', 'ขนาดสายป้อน (ตร.มม.)', 20],
   ['feederAmps', 'ขนาดกระแสของสายป้อน (A)', 20],
@@ -137,6 +139,7 @@ export function validateLoad(input) {
   if (filled('voltage') && !(number(input.voltage) > 0)) errors.push('แรงดันต้องเป็นตัวเลขมากกว่า 0 หรือเว้นว่างถ้ายังไม่ทราบ');
   if (filled('powerFactor') && !unitFraction(number(input.powerFactor))) errors.push('ตัวประกอบกำลังต้องมากกว่า 0 และไม่เกิน 1 หรือเว้นว่างถ้ายังไม่ทราบ');
   if (filled('demandFactor') && !unitFraction(number(input.demandFactor))) errors.push('ตัวประกอบความต้องการต้องมากกว่า 0 และไม่เกิน 1 หรือเว้นว่างถ้ายังไม่มีผู้กำหนด');
+  if (filled('measuredAmps') && number(input.measuredAmps) === null) errors.push('กระแสที่วัดได้ต้องเป็นตัวเลขที่ไม่ติดลบ หรือเว้นว่างถ้ายังไม่ได้วัด');
   for (const key of CHECK_FIELDS) {
     if (filled(key) && !(number(input[key]) > 0)) errors.push(`${LABELS[key]}ต้องเป็นตัวเลขมากกว่า 0 หรือเว้นว่างถ้ายังไม่ทราบ`);
   }
@@ -283,6 +286,16 @@ export function calcLines(row) {
   return lines;
 }
 
+// A clamp-meter reading set beside the breaker rating and the computed current. One reading is a moment,
+// not the peak, so it is never called fine: only a reading above the rating is flagged.
+function measuredLines(value, rating, ratingName, of, computed = 0) {
+  const measured = number(value);
+  if (measured === null) return [];
+  if (rating > 0 && measured > rating) return [`${WARN} กระแสที่วัดได้ ${measured} A สูงกว่า${ratingName} ${rating} A`];
+  return [`กระแสที่วัดได้ ${measured} A${rating > 0 ? ` ขณะวัดเหลือ ${round2(rating - measured)} A ถึง${ratingName} ${rating} A` : ''}` +
+    `${computed > 0 ? ` · กระแสที่คำนวณจากตารางโหลด ${computed} A` : ''} (ค่าขณะวัด ไม่ใช่ค่าสูงสุด${of})`];
+}
+
 // Compares the typed numbers with each other. Says nothing when a number it
 // needs is missing, and never looks a value up: see CHECK_NOTE. The current is
 // that of the whole circuit: every counted row in `loads` with the same panel
@@ -296,6 +309,7 @@ export function checkLines(row, loads = [row], panels = []) {
   const currents = [row, ...shared].map(checkAmps);
   const lines = [];
   const say = (fine, text) => lines.push(`${fine ? FINE : WARN} ${text}`);
+  lines.push(...measuredLines(row.measuredAmps, cb, 'พิกัดเบรกเกอร์', 'ของวงจร'));
   const known = currents.every(value => value !== null);
   if (!known && shared.length && (cb > 0 || iz > 0 || mv > 0)) {
     say(false, `วงจรนี้มี ${currents.length} แถว และบางแถวยังคำนวณกระแสไม่ได้ จึงยังไม่เทียบกับกระแสของวงจร`);
@@ -461,11 +475,12 @@ function feederPercent(panel, loads, panels) {
 
 // Feeder-level comparisons for one panel record. Same rules as checkLines.
 export function feederLines(panel, loads, panels = []) {
-  if (!panel || !PANEL_CHECK_FIELDS.some(key => number(panel[key]) > 0)) return [];
+  if (!panel || !(PANEL_CHECK_FIELDS.some(key => number(panel[key]) > 0) || number(panel.measuredAmps) !== null)) return [];
   const [cb, size, iz, length, mv, voltage] = PANEL_CHECK_FIELDS.map(key => number(panel[key]));
   const load = feederLoad(panel.name, loads, panels);
   const lines = [];
   const say = (fine, text) => lines.push(`${fine ? FINE : WARN} ${text}`);
+  lines.push(...measuredLines(panel.measuredAmps, cb, 'พิกัดเบรกเกอร์เมน', 'ของตู้', load.pending ? 0 : load.amps));
   let amps = 0;
   if (load.pending) {
     say(false, `ยังเทียบกับกระแสของสายป้อนไม่ได้: มี ${load.pending} แถวที่ยังคำนวณกระแสไม่ได้`);
@@ -581,6 +596,7 @@ export function validatePanel(input) {
   checkFields(input, PANEL_FIELDS, errors);
   if (String(input.name ?? '').trim() === '') errors.push('ต้องระบุชื่อตู้/แผง');
   if (String(input.status ?? '').trim() !== '' && !STATUSES.includes(input.status)) errors.push(`สถานะ "${input.status}" ไม่อยู่ในรายการที่ระบบรองรับ`);
+  if (String(input.measuredAmps ?? '').trim() !== '' && number(input.measuredAmps) === null) errors.push('กระแสที่วัดได้ที่เมนต้องเป็นตัวเลขที่ไม่ติดลบ หรือเว้นว่างถ้ายังไม่ได้วัด');
   for (const key of PANEL_CHECK_FIELDS) {
     if (String(input[key] ?? '').trim() !== '' && !(number(input[key]) > 0)) errors.push(`${PANEL_LABELS[key]}ต้องเป็นตัวเลขมากกว่า 0 หรือเว้นว่างถ้ายังไม่ทราบ`);
   }

@@ -17,7 +17,7 @@ const $ = id => document.getElementById(id);
 // form control id -> row field
 const INPUTS = {
   'load-panel': 'panel', 'load-circuit': 'circuit', 'load-description': 'description',
-  'load-quantity': 'quantity', 'load-watts': 'watts', 'load-phase': 'phase',
+  'load-quantity': 'quantity', 'load-watts': 'watts', 'load-measured': 'measuredAmps', 'load-phase': 'phase',
   'load-voltage': 'voltage', 'load-pf': 'powerFactor', 'load-df': 'demandFactor', 'load-breaker': 'breaker',
   'load-cable': 'cable', 'load-origin': 'origin', 'load-status': 'status',
   'load-source': 'source', 'load-note-text': 'note',
@@ -26,12 +26,12 @@ const INPUTS = {
 };
 // Cleared after a save so no reading is carried onto a load it was not taken
 // for. Panel, phase and origin stay: they describe where the next circuit is.
-const PER_ROW = ['load-circuit', 'load-description', 'load-quantity', 'load-watts', 'load-voltage', 'load-pf', 'load-df', 'load-breaker', 'load-cable', 'load-source', 'load-note-text',
+const PER_ROW = ['load-measured', 'load-circuit', 'load-description', 'load-quantity', 'load-watts', 'load-voltage', 'load-pf', 'load-df', 'load-breaker', 'load-cable', 'load-source', 'load-note-text',
   'load-breaker-amps', 'load-cable-size', 'load-cable-amps', 'load-length', 'load-vd', 'load-kind'];
 const PANEL_INPUTS = {
   'panel-fed': 'fedFrom', 'panel-main': 'mainBreaker', 'panel-feeder': 'feederCable',
   'panel-source': 'source', 'panel-status': 'status', 'panel-note': 'note',
-  'panel-main-amps': 'mainAmps', 'panel-feeder-size': 'feederSize', 'panel-feeder-amps': 'feederAmps',
+  'panel-measured': 'measuredAmps', 'panel-main-amps': 'mainAmps', 'panel-feeder-size': 'feederSize', 'panel-feeder-amps': 'feederAmps',
   'panel-feeder-length': 'feederLength', 'panel-feeder-vd': 'feederVd', 'panel-feeder-voltage': 'feederVoltage',
 };
 const sourceId = key => `load-src-${key}`;
