@@ -126,13 +126,14 @@ function renderTemplate() {
     input.type = 'text';
     input.maxLength = 120;
     input.autocomplete = 'off';
-    input.placeholder = FIELD_HINT;
+    if (name !== MAIN) input.placeholder = FIELD_HINT;
     text.htmlFor = input.id;
     text.textContent = label;
     field.append(text, input);
     return field;
   }));
-  if (name) {
+  // a clamp reading at the mains is a technician's job: the read-from-outside hint would be wrong there
+  if (name && name !== MAIN) {
     const safety = document.createElement('p');
     safety.className = 'hint';
     safety.textContent = SAFETY_HINT;
