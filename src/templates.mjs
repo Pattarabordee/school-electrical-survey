@@ -57,14 +57,18 @@ export function mainLoad(record) {
 export const MARGIN = 1.25;
 // กฟภ. หลักเกณฑ์การออกแบบฯ พื้นที่เทศบาล (26 ต.ค. 2550) ภาคผนวก จ-9 คุณสมบัติทางเทคนิคของหม้อแปลง, หน้า PDF 117, อ้างสเปค R-722/2545
 export const PEA_KVA = [50, 100, 160, 250, 315, 400, 500, 630, 800, 1000, 1250, 1500, 2000];
-const CABLE = AMP_CHOICES.find(choice => /ตารางที่ 5-20 .*กลุ่มที่ 2 ตัวนำกระแส 3 แกนเดียว/.test(choice.source));
-export const SIZING_NOTE = `ประมาณการเบื้องต้น: ค่าขณะวัด + 25% · หม้อแปลงตามขนาด กฟภ. (สเปค R-722/2545) · สายตาม ${CABLE.source}`;
+// How the feeder will run is often unknown at survey time: the surveyor picks a table column in the summary and can change it later.
+export const CABLES = AMP_CHOICES.filter(choice => choice.three);
+const CABLE = CABLES.find(choice => /ตารางที่ 5-20 .*กลุ่มที่ 2 ตัวนำกระแส 3 แกนเดียว/.test(choice.source));
+export const DEFAULT_CABLE = CABLES.indexOf(CABLE);
+export const sizingNote = (cable = CABLE) => `ประมาณการเบื้องต้น: ค่าขณะวัด + 25% · หม้อแปลงตามขนาด กฟภ. (สเปค R-722/2545) · สายตาม ${cable.source}${cable.base}`;
+export const SIZING_NOTE = sizingNote();
 const ceil2 = value => Math.ceil(Math.round(value * 1e6) / 1e4) / 100;
 // Smallest copper PVC cable in conduit in air whose table ampacity covers the largest phase current plus the margin.
-export function cableFor(amps) {
+export function cableFor(amps, cable = CABLE) {
   const need = ceil2(Math.max(...amps.map(amp => amp || 0)) * MARGIN);
-  const at = CABLE.values.findIndex(value => value !== null && value >= need);
-  return { need, size: at < 0 ? null : SIZES[at], ampacity: at < 0 ? null : CABLE.values[at] };
+  const at = cable.values.findIndex(value => value !== null && value >= need);
+  return { need, size: at < 0 ? null : SIZES[at], ampacity: at < 0 ? null : cable.values[at] };
 }
 export function transformerFor(kva) {
   const need = ceil2(kva * MARGIN);
@@ -72,14 +76,14 @@ export function transformerFor(kva) {
 }
 // The newest reading of each panel, then the total. A snapshot, not a peak: sizing from it is the engineer's call.
 const cableText = ({ need, size, ampacity }) => ` · สาย: ต้องการ ${need} A → ${size ? `${size} ตร.มม. (${ampacity} A)` : 'เกินตาราง ให้วิศวกรพิจารณา'}`;
-export function mainsSummary(records) {
+export function mainsSummary(records, cable = CABLE) {
   const seen = new Set();
   const rows = records.filter(record => record.category === MAIN && !seen.has(record.location) && seen.add(record.location)).map(mainLoad);
   const lines = rows.map(row => `${row.panel}${row.serves ? ` จ่าย ${row.serves}` : ''}: ` + (row.kva === null ? 'ยังคำนวณไม่ได้'
     : `${row.kva} kVA ขณะวัด (L1 ${row.amps[0] ?? '-'}, L2 ${row.amps[1] ?? '-'}, L3 ${row.amps[2] ?? '-'} A ที่ ${row.volts} V)`) +
-    (row.breaker ? ` เมน ${row.breaker} A` : '') + (row.kva === null ? '' : cableText(cableFor(row.amps))));
+    (row.breaker ? ` เมน ${row.breaker} A` : '') + (row.kva === null ? '' : cableText(cableFor(row.amps, cable))));
   const known = rows.filter(row => row.kva !== null);
   const total = Math.round(known.reduce((sum, row) => sum + row.kva, 0) * 100) / 100;
   const tx = known.length ? transformerFor(total) : null;
-  return { note: known.length ? SIZING_NOTE : '', transformer: !tx ? '' : `หม้อแปลง: ต้องการ ${tx.need} kVA → ${tx.size ? `${tx.size} kVA` : 'เกินตาราง กฟภ. ให้วิศวกรพิจารณา'}`, lines, total: rows.length ? `รวมขณะวัด ${total} kVA จาก ${known.length} ตู้${rows.length > known.length ? ` (อีก ${rows.length - known.length} ตู้ยังคำนวณไม่ได้)` : ''}` : 'ยังไม่มี' };
+  return { note: known.length ? sizingNote(cable) : '', transformer: !tx ? '' : `หม้อแปลง: ต้องการ ${tx.need} kVA → ${tx.size ? `${tx.size} kVA` : 'เกินตาราง กฟภ. ให้วิศวกรพิจารณา'}`, lines, total: rows.length ? `รวมขณะวัด ${total} kVA จาก ${known.length} ตู้${rows.length > known.length ? ` (อีก ${rows.length - known.length} ตู้ยังคำนวณไม่ได้)` : ''}` : 'ยังไม่มี' };
 }

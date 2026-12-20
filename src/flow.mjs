@@ -1,6 +1,6 @@
 import { HAS_JOB, JOB_ID, jobs, addJob, jobName } from './job.mjs';
 import * as db from './db.mjs';
-import { TEMPLATES, MAIN, FIELD_HINT, SAFETY_HINT, compose, coverage, coverageText, mainsSummary } from './templates.mjs';
+import { TEMPLATES, MAIN, FIELD_HINT, SAFETY_HINT, compose, coverage, coverageText, mainsSummary, CABLES, DEFAULT_CABLE } from './templates.mjs';
 
 const $ = id => document.getElementById(id);
 const MODES = { basic: 'คนทั่วไป', full: 'ช่าง', quick: 'วัดที่ตู้เมน' };
@@ -98,7 +98,8 @@ async function renderCoverage() {
     const database = await db.open();
     const records = await db.list(database);
     database.close();
-    const mains = mainsSummary(records);
+    const mains = mainsSummary(records, CABLES[$('mains-cable').value] || CABLES[DEFAULT_CABLE]);
+    $('mains-cable').closest('.field').hidden = !mains.note;
     $('mains-list').replaceChildren(...mains.lines.map(text => { const line = document.createElement('li'); line.textContent = text; return line; }));
     $('mains-total').textContent = mains.total;
     $('mains-transformer').textContent = mains.transformer;
@@ -214,6 +215,9 @@ export function startFlow() {
   new MutationObserver(() => { if (!$('load-cancel').hidden) show('load'); }).observe($('load-cancel'), { attributes: true, attributeFilter: ['hidden'] });
   quickLoads();
   templates();
+  $('mains-cable').append(...CABLES.map((cable, index) => new Option(cable.label, index)));
+  $('mains-cable').value = CABLES[localStorage.getItem('mains-cable')] ? localStorage.getItem('mains-cable') : DEFAULT_CABLE;
+  $('mains-cable').addEventListener('change', () => { localStorage.setItem('mains-cable', $('mains-cable').value); renderCoverage(); });
   setMode(mode);
   show('place');
 }
