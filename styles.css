@@ -11,6 +11,7 @@
   --brand: #1c1c24;
   --brand-ink: #ffffff;
   --line: #d9d9e0;
+  --field-line: #85858f; /* 3:1 or better on white: the edge of a field must be visible */
   --line-soft: #ececf1;
   --warn-bg: #fff6e8;
   --warn-line: #b97a2e;
@@ -43,7 +44,7 @@ body {
   padding-right: env(safe-area-inset-right);
 }
 
-header, main, footer {
+header, main {
   max-width: 720px;
   margin: 0 auto;
   padding: 0 max(1rem, env(safe-area-inset-left), env(safe-area-inset-right));
@@ -112,13 +113,13 @@ input, select, textarea, button {
   width: 100%;
   min-height: 44px;
   padding: .55rem .7rem;
-  border: 1px solid var(--line);
+  border: 1px solid var(--field-line);
   border-radius: var(--radius-sm);
   background: var(--panel);
 }
 textarea { min-height: 6rem; resize: vertical; }
 
-input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible {
+input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
@@ -154,7 +155,7 @@ button[disabled] { opacity: .55; cursor: not-allowed; }
 .records { list-style: none; margin: 0; padding: 0; }
 .records li {
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   padding: .7rem .8rem;
   margin: 0 0 .6rem;
 }
@@ -217,28 +218,27 @@ button[disabled] { opacity: .55; cursor: not-allowed; }
 .loads td.wrap { white-space: normal; min-width: 10rem; overflow-wrap: anywhere; }
 .loads tr.excluded td { color: var(--muted); text-decoration: line-through; }
 .loads tr.excluded td:last-child { text-decoration: none; }
-.loads button { min-height: 36px; padding: .2rem .6rem; }
+.loads button { min-height: 44px; padding: .2rem .6rem; }
 .total { font-weight: 600; margin: .5rem 0; }
 .feed { font-size: .9rem; margin: .2rem 0 .4rem; }
-.feed + button { min-height: 36px; padding: .2rem .7rem; margin-bottom: .6rem; }
+.feed + button { min-height: 44px; padding: .2rem .7rem; margin-bottom: .6rem; }
 #panel-form { border: 1px solid var(--brand); border-radius: var(--radius-sm); padding: .8rem; margin: 1rem 0; }
 #panel-form h3 { margin-top: 0; }
 .buttons .primary { width: auto; margin-top: 0; }
 .calc { font-size: .9rem; color: var(--muted); margin: .5rem 0; }
 .calc p { margin: 0; }
 details.calc ul { margin: .3rem 0; padding-left: 1.2rem; }
-label.check { display: flex; align-items: center; gap: .5rem; font-weight: 400; }
+label.check { display: flex; align-items: center; gap: .5rem; font-weight: 400; min-height: 44px; }
 label.check input { width: 1.3rem; min-height: 1.3rem; height: 1.3rem; padding: 0; flex: none; }
 #load-sld svg { display: block; max-width: none; }
 
-footer { color: var(--muted); font-size: .85rem; margin-top: 1.5rem; }
 
 /* ---------- จอเล็ก (มือถือ) : อ่านง่าย ปุ่มกดสะดวก ---------- */
 @media (max-width: 540px) {
-  header, main, footer { padding-left: max(0.85rem, env(safe-area-inset-left)); padding-right: max(0.85rem, env(safe-area-inset-right)); }
+  header, main { padding-left: max(0.85rem, env(safe-area-inset-left)); padding-right: max(0.85rem, env(safe-area-inset-right)); }
   .alerts { padding: 0 .85rem; }
 
-  section { padding: .85rem; border-radius: 10px; }
+  section { padding: .85rem; border-radius: var(--radius-sm); }
 
   /* ให้แต่ละช่องเต็มความกว้าง ไม่เบียดกันเป็นสองคอลัมน์แคบ ๆ */
   .row { gap: .75rem; }
@@ -266,3 +266,6 @@ footer { color: var(--muted); font-size: .85rem; margin-top: 1.5rem; }
 }
 
 [hidden] { display: none !important; }
+
+/* the circuit column stays in view while the load table scrolls sideways */
+.loads th:first-child, .loads td:first-child { position: sticky; left: 0; background: var(--panel); }

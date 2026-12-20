@@ -130,7 +130,7 @@ function renderRecords() {
   list.replaceChildren();
   $('count').textContent = String(records.length);
   $('empty').hidden = records.length > 0;
-  if (database) notice(`พร้อมใช้งาน · บันทึกในเบราว์เซอร์นี้เท่านั้น (${records.length} รายการ) · ไฟล์สำรองรุ่น ${BACKUP_VERSION}`, 'ok');
+  if (database) notice(`พร้อมใช้งาน · บันทึกในเบราว์เซอร์นี้เท่านั้น (${records.length} รายการ)`, 'ok');
 
   const entries = records.slice(0, 200);
   for (const record of entries) {
@@ -267,7 +267,8 @@ async function onSave(event) {
     pendingPhoto = null;
     $('photo-preview').hidden = true;
     $('time').value = toLocalInput(new Date());
-    alertBox('ok', 'บันทึกแล้ว (อยู่ในเครื่องนี้เท่านั้น)', ['รายการถูกเก็บในเบราว์เซอร์นี้ ไม่ได้ส่งออกไปที่ใด']);
+    $('status').selectedIndex = 0; // a status belongs to one record, never carried to the next
+    alertBox('ok', 'บันทึกแล้ว (อยู่ในเครื่องนี้เท่านั้น)');
   } catch (error) {
     alertBox('err', 'บันทึกไม่สำเร็จ', [error.message, 'ข้อมูลในช่องยังอยู่ครบ ลองบันทึกอีกครั้ง หรือส่งออกไฟล์สำรองก่อน']);
   } finally {
@@ -341,7 +342,7 @@ async function backup() {
         loadsMissing = error.message;
       }
     }
-    if (!records.length && !loads.length) {
+    if (!records.length && !loads.length && !panels.length) {
       if (loadsMissing) throw new Error(`อ่านตารางโหลดไม่ได้ (${loadsMissing}) และไม่มีผลสำรวจให้สำรอง`);
       alertBox('err', 'ยังไม่มีข้อมูลให้สำรอง', ['กรุณาบันทึกผลสำรวจหรือแถวโหลดอย่างน้อย 1 รายการก่อน']);
       return;
@@ -394,7 +395,13 @@ async function restore() {
     alertBox('err', 'อ่านข้อมูลเดิมก่อนกู้คืนไม่สำเร็จ', [error.message]);
     return;
   }
-  const result = mergeBackup(records, text);
+  let result;
+  try {
+    result = mergeBackup(records, text);
+  } catch (error) {
+    // a field that is not plain text can throw inside validation: refuse the file instead of failing silently
+    result = { ok: false, error: `ไฟล์สำรองมีข้อมูลผิดรูปแบบ (${error.message})` };
+  }
   if (!result.ok) {
     alertBox('err', 'กู้คืนไม่ได้ ข้อมูลเดิมไม่ถูกแก้ไข', [result.error]);
     return;

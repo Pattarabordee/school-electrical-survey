@@ -164,7 +164,7 @@ export function checkRecord(input, options = {}) {
     addWarning(
       WARNING_CODES.MEASUREMENT_MISSING,
       'measurement',
-      'ยังไม่ได้บันทึกค่าที่วัด — ถ้าตรวจด้วยสายตาและไม่ต้องวัด ให้รับทราบแล้วบันทึกต่อ ถ้ามีค่าที่วัดได้ ควรวัดตอนนี้เพื่อไม่ต้องกลับมาอีก',
+      'ยังไม่ได้บันทึกค่าที่วัด',
     );
   } else if (measurement.kind === 'raw') {
     if (strictMeasurement) {
@@ -173,31 +173,31 @@ export function checkRecord(input, options = {}) {
       addWarning(
         WARNING_CODES.MEASUREMENT_RAW,
         'measurement',
-        'ค่าที่วัดไม่ใช่ตัวเลขล้วน (เช่น OL, <0.5, ค่าประมาณ) — ระบบเก็บค่าไว้ตามที่บันทึก แต่จะนำไปเปรียบเทียบเป็นตัวเลขไม่ได้',
+        'ค่าที่วัดไม่ใช่ตัวเลขล้วน (เช่น OL, <0.5, ค่าประมาณ)',
       );
     }
   }
 
   // Measurement and unit belong together; each alone is a warning, not an error.
   if (measurement.kind !== 'missing' && !unit) {
-    addWarning(WARNING_CODES.UNIT_MISSING, 'unit', 'มีค่าที่วัดแต่ยังไม่ได้ระบุหน่วย — ตัวเลขจะตีความภายหลังไม่ได้');
+    addWarning(WARNING_CODES.UNIT_MISSING, 'unit', 'มีค่าที่วัดแต่ยังไม่ได้ระบุหน่วย');
   }
   if (measurement.kind === 'missing' && unit) {
-    addWarning(WARNING_CODES.UNIT_WITHOUT_MEASUREMENT, 'unit', 'ระบุหน่วยแต่ไม่มีค่าที่วัด — ตรวจสอบว่าลืมกรอกค่าหรือไม่');
+    addWarning(WARNING_CODES.UNIT_WITHOUT_MEASUREMENT, 'unit', 'ระบุหน่วยแต่ไม่มีค่าที่วัด');
   }
 
   if (status && !STATUS_SET.has(status)) {
     addWarning(WARNING_CODES.STATUS_INVALID, 'status', `สถานะ "${status}" ไม่อยู่ในรายการที่ระบบรองรับ จะถูกบันทึกเป็น "${STATUSES[0]}"`);
   }
   if (status === 'ตรวจแล้ว' && measurement.kind === 'missing') {
-    addWarning(WARNING_CODES.VERIFIED_WITHOUT_MEASUREMENT, 'measurement', 'สถานะ "ตรวจแล้ว" แต่ไม่มีค่าที่วัด — ตรวจสอบว่าตั้งสถานะถูกต้องหรือไม่');
+    addWarning(WARNING_CODES.VERIFIED_WITHOUT_MEASUREMENT, 'measurement', 'สถานะ "ตรวจแล้ว" แต่ไม่มีค่าที่วัด');
   }
 
   if (!location) {
-    addWarning(WARNING_CODES.LOCATION_MISSING, 'location', 'ยังไม่ได้ระบุตำแหน่ง — ภายหลังจะหาจุดเดิมไม่เจอ และอาจต้องกลับไปสำรวจซ้ำ');
+    addWarning(WARNING_CODES.LOCATION_MISSING, 'location', 'ยังไม่ได้ระบุตำแหน่ง');
   }
   if (!source) {
-    addWarning(WARNING_CODES.SOURCE_MISSING, 'source', 'ยังไม่ได้ระบุแหล่งที่มา/วิธีได้มา — ผู้ตรวจสอบภายหลังจะไม่รู้ว่าข้อมูลนี้ได้มาอย่างไร');
+    addWarning(WARNING_CODES.SOURCE_MISSING, 'source', 'ยังไม่ได้ระบุแหล่งที่มา/วิธีได้มา');
   }
 
   // Time: blank is fine (the app fills it with "now"); only a value that was
@@ -205,9 +205,9 @@ export function checkRecord(input, options = {}) {
   if (rawTime) {
     const parsed = Date.parse(rawTime);
     if (Number.isNaN(parsed)) {
-      addWarning(WARNING_CODES.TIME_INVALID, 'time', 'อ่านเวลาบันทึกเป็นวันที่ไม่ได้ — รายการนี้อาจถูกเรียงลำดับผิด');
+      addWarning(WARNING_CODES.TIME_INVALID, 'time', 'อ่านเวลาบันทึกเป็นวันที่ไม่ได้');
     } else if (parsed > now.getTime() + futureToleranceMs) {
-      addWarning(WARNING_CODES.TIME_IN_FUTURE, 'time', 'เวลาบันทึกอยู่ในอนาคต — ตรวจสอบนาฬิกาของเครื่องหรือเวลาที่กรอก');
+      addWarning(WARNING_CODES.TIME_IN_FUTURE, 'time', 'เวลาบันทึกอยู่ในอนาคต');
     }
   }
 
@@ -215,7 +215,7 @@ export function checkRecord(input, options = {}) {
   if (category && observation && history.length) {
     const key = contentKey(input);
     if (history.some(record => record && contentKey(record) === key)) {
-      addWarning(WARNING_CODES.DUPLICATE_CONTENT, null, 'เนื้อหาซ้ำกับรายการที่มีอยู่แล้ว — ตรวจสอบว่าได้บันทึกซ้ำหรือไม่ (ยังบันทึกต่อได้)');
+      addWarning(WARNING_CODES.DUPLICATE_CONTENT, null, 'เนื้อหาซ้ำกับรายการที่มีอยู่แล้ว');
     }
 
     if (unit && location) {
@@ -231,7 +231,7 @@ export function checkRecord(input, options = {}) {
         addWarning(
           WARNING_CODES.UNIT_CONFLICT,
           'unit',
-          `ประเภทและตำแหน่งเดียวกันเคยบันทึกหน่วย "${text(conflict.unit).trim()}" ไว้ แต่ครั้งนี้ใช้ "${unit}" — ตรวจสอบหน่วยให้ตรงกัน`,
+          `ประเภทและตำแหน่งเดียวกันเคยบันทึกหน่วย "${text(conflict.unit).trim()}" ไว้ แต่ครั้งนี้ใช้ "${unit}"`,
         );
       }
     }

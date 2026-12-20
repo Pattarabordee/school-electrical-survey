@@ -253,8 +253,12 @@ function outletAmps(row) {
   const [points, voltage] = [number(row.quantity), number(row.voltage)];
   return va && points > 0 && voltage > 0 && row.phase && row.phase !== '3P' ? points * va / voltage : null;
 }
+// Whatever is compared with a limit is rounded up, so a value just over the limit never reads as equal to it.
+const up = value => Math.ceil(value * 100 - 1e-7) / 100 + 0; // + 0 turns -0 into 0
 export function checkAmps(row) {
   const [outlet, typed] = [outletAmps(row), computeLoad(row).amps];
+  // watts typed but no current yet (blank PF): the appliance may exceed the per-point allowance, so the row stays pending
+  if (outlet !== null && typed === null && number(row.watts) > 0) return null;
   return outlet === null ? typed : Math.max(outlet, typed ?? 0);
 }
 
@@ -297,7 +301,7 @@ export function checkLines(row, loads = [row], panels = []) {
     say(false, `วงจรนี้มี ${currents.length} แถว และบางแถวยังคำนวณกระแสไม่ได้ จึงยังไม่เทียบกับกระแสของวงจร`);
   }
   // Compared as displayed, so the sentence never contradicts its own verdict.
-  const amps = known ? round2(currents.reduce((sum, value) => sum + value, 0)) : 0;
+  const amps = known ? up(currents.reduce((sum, value) => sum + value, 0)) : 0;
   const current = shared.length ? `กระแสรวมของวงจร (${currents.length} แถว)` : 'กระแสที่คำนวณ';
   const va = OUTLET_VA[row.kind];
   const outlet = outletAmps(row);
@@ -316,7 +320,7 @@ export function checkLines(row, loads = [row], panels = []) {
   } else if (motors) {
     // ข้อ 3.1.1 sends motor branch circuits to chapter 6, so 3.1.3 and 3.1.4.2 are not applied.
     if (cb > 0) lines.push('วงจรย่อยของมอเตอร์ไม่อยู่ในข้อ 3.1 (ข้อ 3.1.1) จึงไม่เทียบพิกัดเบรกเกอร์ให้ เครื่องป้องกันของวงจรมอเตอร์ต้องตรวจตามบทที่ 6 เอง');
-    const need = round2(amps * 1.25);
+    const need = up(amps * 1.25);
     if (iz > 0 && amps > 0) {
       const basis = `ร้อยละ 125 ของกระแสที่คำนวณ ${amps} A = ${need} A (ข้อ 6.3.5.1 หน้า PDF 173)`;
       // Never "fine": the clause is about nameplate full-load current, which the app does not have.
@@ -333,7 +337,7 @@ export function checkLines(row, loads = [row], panels = []) {
   }
   if (mv > 0 && length > 0 && amps > 0) {
     const drop = mv * amps * length / 1000;
-    const percent = round2(drop / number(row.voltage) * 100);
+    const percent = up(drop / number(row.voltage) * 100);
     say(percent <= 5, `แรงดันตกช่วงสายนี้ = mV/A/m × I × L เที่ยวเดียว ÷ 1000 = ${mv} × ${amps} × ${length} ÷ 1000 = ${round2(drop)} V = ${percent}% ของแรงดันที่กรอก ${row.voltage} V ` +
       `(ข้อ 3.6 จำกัดรวมตลอดเส้นทางไม่เกิน 5% ${percent <= 5 ? 'ช่วงเดียวนี้ยังสรุปทั้งเส้นทางไม่ได้' : 'ช่วงเดียวนี้เกินแล้ว'})`);
     // Feeders from this row's panel upward, as far as panel records name each other.
@@ -350,7 +354,7 @@ export function checkLines(row, loads = [row], panels = []) {
     } else if (chain.length && row.origin === PROPOSED) {
       lines.push('แถวข้อเสนอปรับปรุงไม่ถูกรวมในกระแสสายป้อน จึงไม่รวมแรงดันตกตลอดเส้นทางให้');
     } else if (chain.length && parts.every(value => value !== null)) {
-      const total = round2(parts.reduce((sum, value) => sum + value, percent));
+      const total = up(parts.reduce((sum, value) => sum + value, percent));
       const text = `แรงดันตกรวมตามช่วงที่บันทึก = วงจรย่อย ${percent}% + ${chain.map((item, i) => `สายป้อน ${item.name} ${parts[i]}%`).join(' + ')} = ${total}% ` +
         '(ข้อ 3.6 จำกัดไม่เกิน 5% นับจากเครื่องวัดหรือบริภัณฑ์ประธานแรงต่ำ ถ้ามีช่วงต้นทางที่ยังไม่ได้บันทึก ผลรวมจริงจะมากกว่านี้)';
       // Under the limit proves nothing while upstream segments may be missing: no "fine" tag.
@@ -436,10 +440,9 @@ export function feederLoad(name, loads, panels = []) {
   for (const line of Object.keys(lines)) {
     const raw = lines[line] + (load.outletVa ? outlets[line] * load.outletDemandVa / load.outletVa : 0);
     full = Math.max(full, raw + cut[line]);
-    lines[line] = round2(raw);
+    lines[line] = up(raw);
   }
   // A requirement is rounded UP to 0.01 A, so rounding never turns "below" into "not below".
-  const up = value => Math.ceil(value * 100 - 1e-7) / 100 + 0; // + 0 turns -0 into 0
   // no motor figures while any row is pending: a partial sum would read as complete
   if (load.motors && !load.pending) Object.assign(load, { largestMotor: round2(largest), motorFull: up(full), motorNeed: up(full + largest * 0.25) });
   // Panels with counted rows whose own feed is not recorded: they may hang off this feeder.
@@ -453,7 +456,7 @@ function feederPercent(panel, loads, panels) {
   const [length, mv, voltage] = ['feederLength', 'feederVd', 'feederVoltage'].map(key => number(panel[key]));
   const load = feederLoad(panel.name, loads, panels);
   if (!(length > 0 && mv > 0 && voltage > 0) || load.pending || !(load.amps > 0)) return null;
-  return round2(mv * load.amps * length / 1000 / voltage * 100);
+  return up(mv * load.amps * length / 1000 / voltage * 100);
 }
 
 // Feeder-level comparisons for one panel record. Same rules as checkLines.

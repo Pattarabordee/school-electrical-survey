@@ -31,9 +31,7 @@
       <div class="field">
         <label for="category">ประเภท <span aria-hidden="true">*</span><span class="sr-only">(จำเป็น)</span></label>
         <input id="category" name="category" type="text" required maxlength="80" autocomplete="off"
-          aria-describedby="category-hint"
           placeholder="เช่น หม้อแปลง ตู้ไฟ สายดิน ปลั๊ก แสงสว่าง">
-        <p class="hint" id="category-hint">หัวข้อที่กำลังสำรวจ</p>
       </div>
 
       <div class="field">
@@ -47,17 +45,14 @@
       <div class="field">
         <label for="observation">รายละเอียด <span aria-hidden="true">*</span><span class="sr-only">(จำเป็น)</span></label>
         <textarea id="observation" name="observation" rows="4" required maxlength="2000"
-          aria-describedby="observation-hint"
           placeholder="สิ่งที่เห็นหรือพบจริง เช่น สายไฟหุ้มฉนวนชำรุด ฝาครอบตู้หลุด"></textarea>
-        <p class="hint" id="observation-hint">อธิบายสิ่งที่พบ</p>
       </div>
 
       <div class="row">
         <div class="field">
           <label for="measurement">ค่าที่วัด</label>
           <input id="measurement" name="measurement" type="text" maxlength="200"
-            autocomplete="off" aria-describedby="measurement-hint" placeholder="เว้นว่างได้ถ้ายังไม่ได้วัด">
-          <p class="hint" id="measurement-hint">เว้นว่างได้ถ้ายังไม่ได้วัด</p>
+            autocomplete="off" placeholder="เว้นว่างได้ถ้ายังไม่ได้วัด">
         </div>
         <div class="field">
           <label for="unit">หน่วย</label>
@@ -75,12 +70,11 @@
         </div>
         <div class="field">
           <label for="status">สถานะข้อมูล</label>
-          <select id="status" name="status" aria-describedby="status-hint">
+          <select id="status" name="status">
             <option value="ยังไม่ยืนยัน">ยังไม่ยืนยัน</option>
             <option value="ตรวจแล้ว">ตรวจแล้ว</option>
             <option value="ต้องตรวจซ้ำ">ต้องตรวจซ้ำ</option>
           </select>
-          <p class="hint" id="status-hint">สำหรับจดบันทึกเท่านั้น</p>
         </div>
       </div>
 
@@ -153,11 +147,11 @@
           <div class="field"><label for="load-amp-temp">อุณหภูมิโดยรอบ</label><select id="load-amp-temp"></select></div>
           <div class="field"><label for="load-amp-group">จำนวนกลุ่มวงจร (ในท่อหรือเกาะผนัง)</label><select id="load-amp-group"></select></div>
           <div class="field"><label for="load-amp-rows">วงจรที่วางเรียงกันในดิน</label><select id="load-amp-rows"></select></div>
-          <div class="field"><button type="button" id="load-amp-fill">ใส่ค่าขนาดกระแส (A) จากตาราง</button></div>
+          <div class="field"><button type="button" id="load-amp-fill" class="secondary">ใส่ค่าขนาดกระแส (A) จากตาราง</button></div>
         </div>
         <div class="row">
           <div class="field"><label for="load-vd-table">ตารางแรงดันตก</label><select id="load-vd-table"></select></div>
-          <div class="field"><button type="button" id="load-vd-fill">ใส่ค่า mV/A/m จากตาราง</button></div>
+          <div class="field"><button type="button" id="load-vd-fill" class="secondary">ใส่ค่า mV/A/m จากตาราง</button></div>
         </div>
         <div class="field"><label for="load-kind">ชนิดโหลด</label><select id="load-kind"></select></div>
       </details>
@@ -206,11 +200,11 @@
           <div class="field"><label for="panel-amp-temp">อุณหภูมิโดยรอบ</label><select id="panel-amp-temp"></select></div>
           <div class="field"><label for="panel-amp-group">จำนวนกลุ่มวงจร (ในท่อหรือเกาะผนัง)</label><select id="panel-amp-group"></select></div>
           <div class="field"><label for="panel-amp-rows">วงจรที่วางเรียงกันในดิน</label><select id="panel-amp-rows"></select></div>
-        <div class="field"><button type="button" id="panel-amp-fill">ใส่ค่าขนาดกระแส (A) จากตาราง</button></div>
+        <div class="field"><button type="button" id="panel-amp-fill" class="secondary">ใส่ค่าขนาดกระแส (A) จากตาราง</button></div>
       </div>
       <div class="row">
         <div class="field"><label for="panel-vd-table">ตารางแรงดันตก</label><select id="panel-vd-table"></select></div>
-        <div class="field"><button type="button" id="panel-vd-fill">ใส่ค่า mV/A/m จากตาราง</button></div>
+        <div class="field"><button type="button" id="panel-vd-fill" class="secondary">ใส่ค่า mV/A/m จากตาราง</button></div>
       </div>
       <div class="row">
         <div class="field"><label for="panel-source">แหล่งที่มาของข้อมูลตู้</label><input id="panel-source" type="text" maxlength="200"></div>

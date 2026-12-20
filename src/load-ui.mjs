@@ -92,7 +92,7 @@ export async function initLoads({ alertBox, clearAlerts, download, stamp }) {
       if (store.set(source) === false) { alertBox('err', 'ยังใส่ค่าจากตารางไม่ได้', ['หมายเหตุยาวเกินกว่าจะบันทึกที่มาของค่านี้ได้ ย่อหมายเหตุก่อน']); return; }
       $(targetId).value = value;
       $(targetId).dispatchEvent(new Event('input', { bubbles: true }));
-      alertBox('ok', `ใส่ค่า ${value} ${unit} สำหรับสาย ${size} ตร.มม. แล้ว`, [source, choice.caution]);
+      alertBox('ok', `ใส่ค่า ${value} ${unit} สำหรับสาย ${size} ตร.มม. แล้ว`, [source]);
     });
     // A copied value belongs to one cable size, column and set of factors: when any of them changes it is removed, never left to look current.
     const drop = why => {
@@ -108,6 +108,8 @@ export async function initLoads({ alertBox, clearAlerts, download, stamp }) {
       if (!store.get().endsWith(` สาย ${Number($(sizeId).value.trim())} ตร.มม.`)) drop('ขนาดสายเปลี่ยน');
     });
     for (const picker of [select, temp, group, rows]) if (picker) picker.addEventListener('change', () => drop('ตัวเลือกของตารางเปลี่ยน'));
+    // a copied value was read from a 1-phase or 3-phase column: a new phase makes it stale
+    $(targetId).form?.addEventListener('change', event => { if (/phase$/.test(event.target.id)) drop('เฟสเปลี่ยน'); });
   };
   // Table choices are per row and per panel: never carried to the next one.
   const resetPicks = (...prefixes) => {
