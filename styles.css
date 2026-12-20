@@ -1,15 +1,5 @@
-/* สำรวจระบบไฟฟ้า — สไตล์ชีต (ปรับ UI เท่านั้น ไม่แตะ id/ฟังก์ชัน)
-   ฟอนต์: ใช้ TH Niramit ที่ติดตั้งในเครื่องถ้ามี (ไม่มี CDN / ไม่โหลดจากภายนอก)
-   ลำดับ fallback เป็นฟอนต์ไทยที่มาพร้อม Windows แล้วจึงค่อยเป็น system-ui       */
-
-/* ฟอนต์ TH Niramit บางชุดที่ติดตั้งในเครื่องวาดเลข 0-9 เป็นเลขไทย ค่าวัดและผลคำนวณ
-   จึงอ่านยากเมื่ออยู่คู่หน่วย เช่น V, A, W ให้เลขอารบิกใช้ฟอนต์ระบบแทนเฉพาะตัวเลข */
-@font-face {
-  font-family: "Survey Digits";
-  src: local("Leelawadee UI"), local("Tahoma"), local("Segoe UI");
-  unicode-range: U+30-39;
-  size-adjust: 82%;
-}
+/* สำรวจระบบไฟฟ้า — สไตล์ชีต
+   ฟอนต์: IBM Plex Sans Thai จาก Google Fonts (โหลดใน index.html) ถ้าไม่มีอินเทอร์เน็ตจะใช้ฟอนต์ไทยของเครื่องแทน */
 
 :root {
   /* one calm light theme on every device: off-white page, near-black ink, neutral lines */
@@ -44,7 +34,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font-family: "Survey Digits", "TH Niramit AS", "TH Sarabun New", "Leelawadee UI", "Noto Sans Thai", "Tahoma", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family: "IBM Plex Sans Thai", "Leelawadee UI", "Noto Sans Thai", "Tahoma", system-ui, -apple-system, "Segoe UI", sans-serif;
   /* ฟอนต์ไทยมีตัวอักษรสูง-ต่ำ ต้องมี line-height พอสมควรจึงอ่านสบาย */
   font-size: clamp(1rem, 0.97rem + 0.35vw, 1.0625rem);
   line-height: 1.75;
