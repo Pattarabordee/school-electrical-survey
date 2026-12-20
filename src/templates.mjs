@@ -1,6 +1,8 @@
 // What to write down for each kind of equipment, so the surveyor is not left to remember it.
 // shortcut: a draft list by the app's author, not taken from a standard; the owner's engineers should review it.
 // shortcut: the answers are stored as "label: value" lines in the record's detail text, not as columns; give them their own fields when reports need to sort or sum them.
+import { SIZES, AMP_CHOICES } from './vd-tables.mjs';
+
 // The quick survey: one reading at each main panel, for a first estimate of transformer and feeder sizes.
 export const MAIN = 'วัดโหลดตู้เมน';
 export const TEMPLATES = {
@@ -50,14 +52,34 @@ export function mainLoad(record) {
   const kva = volts > 0 && amps.some(amp => amp !== null) ? Math.round(volts * amps.reduce((sum, amp) => sum + (amp || 0), 0) / 10) / 100 : null;
   return { panel: record.location || '', serves: value(TEMPLATES[MAIN][0]), kva, amps, volts, breaker: number(TEMPLATES[MAIN][5]) };
 }
+
+// First estimate only, on the owner's rule: the reading plus 25%, then the next size up in each table. A reading is not a peak.
+export const MARGIN = 1.25;
+// กฟภ. หลักเกณฑ์การออกแบบฯ พื้นที่เทศบาล (26 ต.ค. 2550) ภาคผนวก จ-9 คุณสมบัติทางเทคนิคของหม้อแปลง, หน้า PDF 117, อ้างสเปค R-722/2545
+export const PEA_KVA = [50, 100, 160, 250, 315, 400, 500, 630, 800, 1000, 1250, 1500, 2000];
+const CABLE = AMP_CHOICES.find(choice => /ตารางที่ 5-20 .*กลุ่มที่ 2 ตัวนำกระแส 3 แกนเดียว/.test(choice.source));
+export const SIZING_NOTE = `ประมาณการเบื้องต้น: ค่าขณะวัด + 25% · หม้อแปลงตามขนาด กฟภ. (สเปค R-722/2545) · สายตาม ${CABLE.source}`;
+const ceil2 = value => Math.ceil(Math.round(value * 1e6) / 1e4) / 100;
+// Smallest copper PVC cable in conduit in air whose table ampacity covers the largest phase current plus the margin.
+export function cableFor(amps) {
+  const need = ceil2(Math.max(...amps.map(amp => amp || 0)) * MARGIN);
+  const at = CABLE.values.findIndex(value => value !== null && value >= need);
+  return { need, size: at < 0 ? null : SIZES[at], ampacity: at < 0 ? null : CABLE.values[at] };
+}
+export function transformerFor(kva) {
+  const need = ceil2(kva * MARGIN);
+  return { need, size: PEA_KVA.find(size => size >= need) ?? null };
+}
 // The newest reading of each panel, then the total. A snapshot, not a peak: sizing from it is the engineer's call.
+const cableText = ({ need, size, ampacity }) => ` · สาย: ต้องการ ${need} A → ${size ? `${size} ตร.มม. (${ampacity} A)` : 'เกินตาราง ให้วิศวกรพิจารณา'}`;
 export function mainsSummary(records) {
   const seen = new Set();
   const rows = records.filter(record => record.category === MAIN && !seen.has(record.location) && seen.add(record.location)).map(mainLoad);
   const lines = rows.map(row => `${row.panel}${row.serves ? ` จ่าย ${row.serves}` : ''}: ` + (row.kva === null ? 'ยังคำนวณไม่ได้'
     : `${row.kva} kVA ขณะวัด (L1 ${row.amps[0] ?? '-'}, L2 ${row.amps[1] ?? '-'}, L3 ${row.amps[2] ?? '-'} A ที่ ${row.volts} V)`) +
-    (row.breaker ? ` เมน ${row.breaker} A` : ''));
+    (row.breaker ? ` เมน ${row.breaker} A` : '') + (row.kva === null ? '' : cableText(cableFor(row.amps))));
   const known = rows.filter(row => row.kva !== null);
   const total = Math.round(known.reduce((sum, row) => sum + row.kva, 0) * 100) / 100;
-  return { lines, total: rows.length ? `รวมขณะวัด ${total} kVA จาก ${known.length} ตู้${rows.length > known.length ? ` (อีก ${rows.length - known.length} ตู้ยังคำนวณไม่ได้)` : ''}` : 'ยังไม่มี' };
+  const tx = known.length ? transformerFor(total) : null;
+  return { note: known.length ? SIZING_NOTE : '', transformer: !tx ? '' : `หม้อแปลง: ต้องการ ${tx.need} kVA → ${tx.size ? `${tx.size} kVA` : 'เกินตาราง กฟภ. ให้วิศวกรพิจารณา'}`, lines, total: rows.length ? `รวมขณะวัด ${total} kVA จาก ${known.length} ตู้${rows.length > known.length ? ` (อีก ${rows.length - known.length} ตู้ยังคำนวณไม่ได้)` : ''}` : 'ยังไม่มี' };
 }

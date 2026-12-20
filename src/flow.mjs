@@ -101,6 +101,8 @@ async function renderCoverage() {
     const mains = mainsSummary(records);
     $('mains-list').replaceChildren(...mains.lines.map(text => { const line = document.createElement('li'); line.textContent = text; return line; }));
     $('mains-total').textContent = mains.total;
+    $('mains-transformer').textContent = mains.transformer;
+    $('mains-note').textContent = mains.note;
     $('coverage-list').replaceChildren(...coverage(records).map(item => {
       const line = document.createElement('li');
       line.textContent = coverageText(item);
