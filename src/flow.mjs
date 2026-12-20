@@ -1,4 +1,5 @@
 import { HAS_JOB, JOB_ID, jobs, addJob, jobName } from './job.mjs';
+import * as db from './db.mjs';
 
 const $ = id => document.getElementById(id);
 const PLACES_KEY = `places:${JOB_ID}`;
@@ -50,6 +51,41 @@ function adder(formId, inputId, add) {
   });
 }
 
+// Quick entry for load rows: names and watts come only from rows already saved in this job, never from built-in guesses.
+let wattsOf = {};
+let last = null; // panel and circuit of the row just saved
+async function known() {
+  try {
+    const database = await db.open(db.LOADS_DB);
+    const rows = await db.list(database);
+    database.close();
+    wattsOf = {};
+    for (const row of rows) if (row.description && !(row.description in wattsOf)) wattsOf[row.description] = row.watts || '';
+    const options = names => [...new Set(names.filter(Boolean))].map(name => new Option(name));
+    $('known-panels').replaceChildren(...options(rows.map(row => row.panel)));
+    $('known-loads').replaceChildren(...options(Object.keys(wattsOf)));
+  } catch { /* suggestions are optional */ }
+}
+const set = (id, value) => { $(id).value = value; $(id).dispatchEvent(new Event('input', { bubbles: true })); };
+function quickLoads() {
+  for (const button of document.querySelectorAll('[data-step]')) {
+    button.addEventListener('click', () => set('load-quantity', String(Math.max(1, (parseInt($('load-quantity').value, 10) || 0) + Number(button.dataset.step)))));
+  }
+  $('load-description').addEventListener('change', () => {
+    const watts = wattsOf[$('load-description').value.trim()];
+    if (watts && !$('load-watts').value) set('load-watts', watts);
+  });
+  $('load-form').addEventListener('submit', () => { last = { panel: $('load-panel').value, circuit: $('load-circuit').value }; }, true);
+  addEventListener('survey-saved', () => setTimeout(() => {
+    known();
+    // the next row is usually on the same panel and circuit
+    if (!last || !$('load-cancel').hidden) return;
+    if (!$('load-panel').value) set('load-panel', last.panel);
+    if (!$('load-circuit').value && $('load-panel').value === last.panel) set('load-circuit', last.circuit);
+  }));
+  known();
+}
+
 export function startFlow() {
   if (new URLSearchParams(location.search).has('all')) {
     // every section at once, as the page was before the steps: used by the browser tests
@@ -80,6 +116,7 @@ export function startFlow() {
   $('form').addEventListener('submit', () => { $('location').value = `${building} · ${room}`; }, true);
   // "แก้ไข" in the summary fills the load form, which lives in another step: go there
   new MutationObserver(() => { if (!$('load-cancel').hidden) show('load'); }).observe($('load-cancel'), { attributes: true, attributeFilter: ['hidden'] });
+  quickLoads();
   renderPlace();
   show('place');
 }

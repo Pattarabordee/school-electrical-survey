@@ -239,14 +239,16 @@
     <h2 id="load-heading">ตารางโหลด <span id="load-count" class="count">0</span></h2>
     <p class="warn" id="load-note" hidden></p>
     <form id="load-form" data-show="load" novalidate autocomplete="off">
+      <datalist id="known-panels"></datalist>
+      <datalist id="known-loads"></datalist>
       <p class="hint">ช่องที่ยังไม่ทราบให้เว้นว่าง</p>
       <div class="row">
-        <div class="field"><label for="load-panel">ตู้/แผง <span aria-hidden="true">*</span><span class="sr-only">(จำเป็น)</span></label><input id="load-panel" type="text" maxlength="120" autocomplete="off" placeholder="เช่น ตู้ย่อยอาคาร 2 ชั้น 1"></div>
+        <div class="field"><label for="load-panel">ตู้/แผง <span aria-hidden="true">*</span><span class="sr-only">(จำเป็น)</span></label><input id="load-panel" list="known-panels" type="text" maxlength="120" autocomplete="off" placeholder="เช่น ตู้ย่อยอาคาร 2 ชั้น 1"></div>
         <div class="field"><label for="load-circuit">วงจร</label><input id="load-circuit" type="text" maxlength="40" autocomplete="off" placeholder="เช่น 1, L1-3"></div>
       </div>
-      <div class="field"><label for="load-description">โหลด <span aria-hidden="true">*</span><span class="sr-only">(จำเป็น)</span></label><input id="load-description" type="text" maxlength="200" autocomplete="off" placeholder="เช่น โคมหลอด LED ห้อง 201"></div>
+      <div class="field"><label for="load-description">โหลด <span aria-hidden="true">*</span><span class="sr-only">(จำเป็น)</span></label><input id="load-description" list="known-loads" type="text" maxlength="200" autocomplete="off" placeholder="เช่น โคมหลอด LED ห้อง 201"></div>
       <div class="row">
-        <div class="field"><label for="load-quantity">จำนวน</label><input id="load-quantity" type="text" inputmode="numeric" maxlength="12" autocomplete="off"></div>
+        <div class="field"><label for="load-quantity">จำนวน</label><div class="stepper"><button type="button" class="secondary" data-step="-1" aria-label="ลดจำนวน">−</button><input id="load-quantity" type="text" inputmode="numeric" maxlength="12" autocomplete="off"><button type="button" class="secondary" data-step="1" aria-label="เพิ่มจำนวน">+</button></div></div>
         <div class="field"><label for="load-watts">กำลังต่อเครื่อง (W)</label><input id="load-watts" type="text" inputmode="decimal" maxlength="20" autocomplete="off" aria-describedby="load-watts-hint"><p class="hint" id="load-watts-hint">ค่าจากป้ายชื่ออุปกรณ์หรือเอกสาร</p></div>
       </div>
       <details class="more calc">
